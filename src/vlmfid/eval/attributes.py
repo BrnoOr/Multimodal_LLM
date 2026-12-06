@@ -435,14 +435,27 @@ def color_ceiling(train_records: list[dict], eval_records: list[dict], n_bins: i
     frecuente. Se estima discretizando el matiz en `n_bins` intervalos con los datos de train y se
     evalúa en `eval_records`. Es una estimación: con más intervalos sube levemente y con pocos baja.
     """
-    from collections import Counter, defaultdict
+    reader = color_ceiling_reader(train_records, n_bins)
+    preds = color_ceiling_predict(reader, eval_records, n_bins)
+    hits = sum(p == truth_from_record(r)["color"] for p, r in zip(preds, eval_records))
+    return {"color_ceiling": hits / max(len(eval_records), 1), "n_bins": n_bins, "n_eval": len(eval_records)}
 
-    def hue_bin(rec):
-        return min(int(float(rec["latents_image"]["object_color"]) * n_bins), n_bins - 1)
+
+def _hue_bin(rec: dict, n_bins: int) -> int:
+    return min(int(float(rec["latents_image"]["object_color"]) * n_bins), n_bins - 1)
+
+
+def color_ceiling_reader(train_records: list[dict], n_bins: int = 360) -> dict[int, str]:
+    """El lector del techo del color: para cada intervalo de matiz, el nombre (normalizado) más
+    frecuente en train. Es la política óptima cuando se conoce el matiz pero no la paleta."""
+    from collections import Counter, defaultdict
 
     by_bin: dict[int, Counter] = defaultdict(Counter)
     for r in train_records:
-        by_bin[hue_bin(r)][truth_from_record(r)["color"]] += 1
-    best = {b: c.most_common(1)[0][0] for b, c in by_bin.items()}
-    hits = sum(best.get(hue_bin(r)) == truth_from_record(r)["color"] for r in eval_records)
-    return {"color_ceiling": hits / max(len(eval_records), 1), "n_bins": n_bins, "n_eval": len(eval_records)}
+        by_bin[_hue_bin(r, n_bins)][truth_from_record(r)["color"]] += 1
+    return {b: c.most_common(1)[0][0] for b, c in by_bin.items()}
+
+
+def color_ceiling_predict(reader: dict[int, str], records: list[dict], n_bins: int = 360) -> list[str | None]:
+    """Nombre que respondería el lector del techo para cada registro (None si su intervalo no está en train)."""
+    return [reader.get(_hue_bin(r, n_bins)) for r in records]

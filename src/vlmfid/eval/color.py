@@ -1,0 +1,433 @@
+"""Análisis del color: separa el error de **percepción** (matiz equivocado) del error de **nombre**
+(matiz correcto, nombre de otra paleta). Solo análisis descriptivo: la métrica del protocolo sigue
+siendo el nombre exacto sin prefijo (`vlmfid.eval.attributes`, decisión D1), que no cambia.
+
+Por qué hace falta. En M3DI el nombre del color sale del matiz del objeto (`object_color`, matiz HSV
+en [0, 1), verificado en el EDA, notebook 01 §6.2) **y** de una paleta (Tableau, CSS4 o XKCD) elegida
+al azar por muestra, que la imagen no muestra (Daunhawer et al., 2023, §5.2). Un modelo puede ver bien
+el matiz y aun así fallar el nombre exacto. Aquí cada nombre predicho se convierte en un matiz y se
+compara con el matiz verdadero de la imagen.
+
+Definiciones (todas en el círculo de matiz, 1 unidad = 360°):
+
+* **Matiz de un nombre predicho.** El nombre del modelo no trae prefijo de paleta, y un mismo nombre
+  puede existir en varias paletas con RGB distintos ("blue": CSS #0000ff, Tableau #1f77b4, XKCD #0343df).
+  Se toma la lectura **más favorable**: el homónimo cuyo matiz queda más cerca del verdadero. Es
+  coherente con D1, que trata a los homónimos como la misma clase.
+* **Nombres acromáticos** (saturación < 0.15, el umbral del EDA: "white", "gray", "black"...): no tienen
+  matiz. Su error de matiz se fija en 0.5 (el máximo): ningún color de M3DI es acromático (EDA: S ≥ 0.46
+  en todos los nombres de referencia).
+* **Tolerancia de matiz** (`hue_tolerance`): un cuantil de la distancia entre el matiz latente y el matiz
+  del propio nombre de referencia, medido en los datos. Con q = 0.95, "matiz compatible" significa que
+  el nombre predicho queda tan cerca del matiz verdadero como el 95 % de los nombres que el dataset
+  mismo asigna. No es un hiperparámetro elegido a mano: sale de train.
+* **Categorías de una respuesta** (`CATEGORIES`): correcto (nombre exacto) · matiz compatible (otro
+  nombre, matiz dentro de la tolerancia: error de nombre o de paleta) · matiz incompatible (error de
+  percepción o de vocabulario) · omitido (el extractor no encontró color).
+* **Términos básicos** (`BASIC_TERMS`): 12 prototipos en CIELAB, los mismos del EDA (notebook 01 §6.3);
+  cada color va al prototipo más cercano (ΔE76). Sirven para una matriz de confusión de color legible
+  (12 clases en vez de ~100 nombres). Es una agregación de análisis, no una métrica del protocolo.
+
+Requiere matplotlib (tablas de nombres de color).
+"""
+
+from __future__ import annotations
+
+import math
+from functools import lru_cache
+
+import numpy as np
+
+from .attributes import normalize_color_name
+
+PALETTES = ("tab", "css", "xkcd")
+ACHROMATIC_S = 0.15                      # umbral de saturación del EDA (notebook 01 §6.1)
+CATEGORIES = ("correcto", "matiz compatible", "matiz incompatible", "omitido")
+
+# Prototipos de términos básicos (sRGB en [0, 1]); copiados del EDA, notebook 01 §6.3
+BASIC_TERMS = {
+    "red": (0.85, 0.10, 0.10),
+    "orange": (1.00, 0.55, 0.00),
+    "yellow": (1.00, 0.90, 0.10),
+    "green": (0.10, 0.65, 0.15),
+    "cyan": (0.00, 0.80, 0.85),
+    "blue": (0.10, 0.25, 0.90),
+    "purple": (0.50, 0.15, 0.65),
+    "magenta": (0.90, 0.10, 0.80),
+    "pink": (1.00, 0.60, 0.75),
+    "white": (1.00, 1.00, 1.00),
+    "gray": (0.50, 0.50, 0.50),
+    "black": (0.00, 0.00, 0.00),
+}
+
+
+def _isna(v) -> bool:
+    return v is None or (isinstance(v, float) and math.isnan(v))
+
+
+# ── Paletas ─────────────────────────────────────────────────────────────────────────────────────
+@lru_cache(maxsize=1)
+def _tables() -> dict[str, dict[str, tuple[float, float, float]]]:
+    """Nombre normalizado -> RGB, por paleta (las tres de matplotlib que usa M3DI)."""
+    import matplotlib.colors as mcolors
+
+    src = {"tab": mcolors.TABLEAU_COLORS, "css": mcolors.CSS4_COLORS, "xkcd": mcolors.XKCD_COLORS}
+    out: dict[str, dict] = {}
+    for pal, table in src.items():
+        out[pal] = {}
+        for k, v in table.items():
+            n = normalize_color_name(k)
+            if n:
+                out[pal][n] = tuple(float(c) for c in mcolors.to_rgb(v))
+    return out
+
+
+def reference_palette(raw_name: str) -> str:
+    """Paleta del nombre de referencia CRUDO del caption: `tab:` -> tab, `xkcd:` -> xkcd, sin prefijo -> css."""
+    s = str(raw_name).strip().lower()
+    if s.startswith("tab:"):
+        return "tab"
+    if s.startswith("xkcd:"):
+        return "xkcd"
+    return "css"
+
+
+def reference_rgb(raw_name: str) -> tuple[float, float, float] | None:
+    """RGB exacto del nombre de referencia crudo (su paleta se conoce por el prefijo)."""
+    return _tables()[reference_palette(raw_name)].get(normalize_color_name(raw_name))
+
+
+@lru_cache(maxsize=4096)
+def candidates(name: str) -> tuple[tuple[str, tuple[float, float, float]], ...]:
+    """Homónimos de un nombre sin prefijo: ((paleta, RGB), ...) en el orden de PALETTES."""
+    n = normalize_color_name(name)
+    return tuple((p, t[n]) for p, t in _tables().items() if n in t)
+
+
+def palettes_of(name: str) -> tuple[str, ...]:
+    """Paletas en que existe un nombre (normalizado)."""
+    return tuple(p for p, _ in candidates(name))
+
+
+# ── Matiz ───────────────────────────────────────────────────────────────────────────────────────
+def hsv(rgb) -> np.ndarray:
+    import matplotlib.colors as mcolors
+
+    return mcolors.rgb_to_hsv(np.asarray(rgb, dtype=float))
+
+
+def circ_dist(a, b):
+    """Distancia en el círculo de matiz, en [0, 0.5]."""
+    d = (np.asarray(a, dtype=float) - np.asarray(b, dtype=float)) % 1.0
+    return np.minimum(d, 1.0 - d)
+
+
+@lru_cache(maxsize=4096)
+def _candidate_hues(name: str) -> tuple[tuple[float, bool, tuple[float, float, float]], ...]:
+    """(matiz, acromático, RGB) de cada homónimo."""
+    out = []
+    for _, rgb in candidates(name):
+        h, s, _v = hsv(rgb)
+        out.append((float(h), bool(s < ACHROMATIC_S), rgb))
+    return tuple(out)
+
+
+def _best_candidate(name, true_hue: float):
+    """Homónimo más favorable: (error de matiz, RGB), o (nan, None) si el nombre no es de las paletas."""
+    if _isna(name):
+        return float("nan"), None
+    best_e, best_rgb = float("nan"), None
+    for h, achromatic, rgb in _candidate_hues(str(name)):
+        e = 0.5 if achromatic else float(circ_dist(h, true_hue))
+        if math.isnan(best_e) or e < best_e:
+            best_e, best_rgb = e, rgb
+    return best_e, best_rgb
+
+
+def hue_error(name, true_hue: float) -> float:
+    """Error de matiz de un nombre predicho frente al matiz verdadero (lectura más favorable entre
+    homónimos). 0.5 si el nombre es acromático; nan si no hay nombre o no es de las paletas."""
+    return _best_candidate(name, true_hue)[0]
+
+
+def hue_tolerance(records: list[dict], q: float = 0.95) -> float:
+    """Cuantil q de |matiz(nombre de referencia) − matiz latente| en `records` (registros del manifiesto).
+
+    Mide cuánto se aleja el dataset mismo del matiz al nombrar el color: es la tolerancia natural para
+    decir que un nombre es "compatible" con el matiz de la imagen.
+    """
+    d = []
+    for r in records:
+        rgb = reference_rgb(r["latents_text"]["object_color_name"])
+        if rgb is not None:
+            d.append(float(circ_dist(hsv(rgb)[0], float(r["latents_image"]["object_color"]))))
+    if not d:
+        raise ValueError("ningún registro con nombre de color resoluble")
+    return float(np.quantile(d, q))
+
+
+# ── Términos básicos ────────────────────────────────────────────────────────────────────────────
+def srgb_to_lab(rgb) -> np.ndarray:
+    """sRGB en [0, 1] -> CIELAB (D65), igual que el EDA."""
+    rgb = np.asarray(rgb, dtype=float)
+    lin = np.where(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055) ** 2.4)
+    m = np.array([[0.4124564, 0.3575761, 0.1804375],
+                  [0.2126729, 0.7151522, 0.0721750],
+                  [0.0193339, 0.1191920, 0.9503041]])
+    xyz = lin @ m.T / np.array([0.95047, 1.0, 1.08883])
+    e = (6 / 29) ** 3
+    f = np.where(xyz > e, np.cbrt(xyz), xyz / (3 * (6 / 29) ** 2) + 4 / 29)
+    return np.stack([116 * f[..., 1] - 16, 500 * (f[..., 0] - f[..., 1]), 200 * (f[..., 1] - f[..., 2])], axis=-1)
+
+
+@lru_cache(maxsize=1)
+def _basic_lab() -> tuple[tuple[str, ...], np.ndarray]:
+    return tuple(BASIC_TERMS), srgb_to_lab(np.array(list(BASIC_TERMS.values())))
+
+
+def basic_term(rgb) -> str | None:
+    """Término básico más cercano en CIELAB (ΔE76) a un RGB; None si rgb es None."""
+    if rgb is None:
+        return None
+    names, labs = _basic_lab()
+    lab = srgb_to_lab(np.asarray(rgb, dtype=float))
+    return names[int(np.argmin(((labs - lab) ** 2).sum(-1)))]
+
+
+# ── Por respuesta ───────────────────────────────────────────────────────────────────────────────
+def color_category(pred, ref_raw: str, true_hue: float, tol: float) -> str:
+    """Categoría de una respuesta (ver CATEGORIES). `pred` es el nombre extraído (normalizado o None)."""
+    if _isna(pred):
+        return "omitido"
+    if normalize_color_name(pred) == normalize_color_name(ref_raw):
+        return "correcto"
+    e = hue_error(pred, true_hue)
+    return "matiz compatible" if (not math.isnan(e) and e <= tol) else "matiz incompatible"
+
+
+def annotate_color(pred_names, ref_raw_names, true_hues, tol: float) -> dict[str, list]:
+    """Columnas de análisis de color, una entrada por respuesta.
+
+        ref_palette  paleta del nombre de referencia (tab | css | xkcd)
+        hue_err      error de matiz del nombre predicho (nan si omitido)
+        category     una de CATEGORIES
+        true_basic   término básico del nombre de referencia (su RGB exacto)
+        pred_basic   término básico del nombre predicho (homónimo más favorable; None si omitido)
+    """
+    n = len(pred_names)
+    if not (len(ref_raw_names) == len(true_hues) == n):
+        raise ValueError("pred_names, ref_raw_names y true_hues deben tener el mismo largo")
+    out = {k: [] for k in ("ref_palette", "hue_err", "category", "true_basic", "pred_basic")}
+    for p, ref, h in zip(pred_names, ref_raw_names, true_hues):
+        h = float(h)
+        e, rgb = _best_candidate(p, h)
+        out["ref_palette"].append(reference_palette(ref))
+        out["hue_err"].append(e)
+        out["category"].append(color_category(p, ref, h, tol))
+        out["true_basic"].append(basic_term(reference_rgb(ref)))
+        out["pred_basic"].append(basic_term(rgb))
+    return out
+
+
+# ── Tablas por run (pandas) ─────────────────────────────────────────────────────────────────────
+CEILING_LABEL = "lector del techo"
+
+
+def color_reference(train_records: list[dict], eval_records: list[dict], q: float = 0.95, n_bins: int = 360):
+    """Referencia de color por imagen evaluada y tolerancia de matiz.
+
+    Devuelve (ref, tol). `ref` es un DataFrame indexado por id con:
+        true_hue      matiz latente del objeto (object_color)
+        ref_raw       nombre de referencia crudo, con prefijo de paleta
+        ref_hue_err   |matiz(nombre de referencia) − matiz latente|: cuánto se aleja el dataset mismo
+        ceiling_pred  nombre que daría el lector del techo (`color_ceiling_reader`, ajustado en train)
+    `tol` = `hue_tolerance(train_records, q)`.
+    """
+    import pandas as pd
+
+    from .attributes import color_ceiling_predict, color_ceiling_reader
+
+    hues = [float(r["latents_image"]["object_color"]) for r in eval_records]
+    raws = [str(r["latents_text"]["object_color_name"]) for r in eval_records]
+    err = []
+    for raw, h in zip(raws, hues):
+        rgb = reference_rgb(raw)
+        err.append(float(circ_dist(hsv(rgb)[0], h)) if rgb is not None else float("nan"))
+    ref = pd.DataFrame({"true_hue": hues, "ref_raw": raws, "ref_hue_err": err},
+                       index=pd.Index([str(r["id"]) for r in eval_records], name="id"))
+    ref["ceiling_pred"] = color_ceiling_predict(color_ceiling_reader(train_records, n_bins), eval_records, n_bins)
+    return ref, hue_tolerance(train_records, q)
+
+
+def add_color_columns(df, ref, tol: float):
+    """Agrega a un run cargado (una fila por imagen, índice = id, columna `pred_color`) las columnas
+    `c_*` de `annotate_color`, `true_hue`, `ceiling_pred` y `c_as_ceiling` (el nombre predicho es el
+    que elegiría el lector del techo)."""
+    r = ref.reindex(df.index)
+    if r["true_hue"].isna().any():
+        raise ValueError(f"{int(r['true_hue'].isna().sum())} ids del run sin referencia de color")
+    ann = annotate_color(df["pred_color"].tolist(), r["ref_raw"].tolist(), r["true_hue"].tolist(), tol)
+    out = df.copy()
+    for k, v in ann.items():
+        out[f"c_{k}"] = v
+    out["true_hue"] = r["true_hue"].to_numpy()
+    out["ceiling_pred"] = r["ceiling_pred"].to_numpy()
+    out["c_as_ceiling"] = [(not _isna(p)) and (not _isna(c)) and normalize_color_name(p) == c
+                           for p, c in zip(out["pred_color"], out["ceiling_pred"])]
+    return out
+
+
+def ceiling_run(ref, tol: float):
+    """El lector del techo como si fuera un run más (para ponerlo al lado de los modelos)."""
+    import pandas as pd
+
+    df = pd.DataFrame({"pred_color": ref["ceiling_pred"].tolist()}, index=ref.index)
+    df["true_color"] = [normalize_color_name(x) for x in ref["ref_raw"]]
+    df["ok_color"] = [float((not _isna(p)) and p == t) for p, t in zip(df["pred_color"], df["true_color"])]
+    return add_color_columns(df, ref, tol)
+
+
+def _entropy_bits(values) -> float:
+    import pandas as pd
+
+    s = pd.Series([v for v in values if not _isna(v)])
+    if s.empty:
+        return float("nan")
+    p = s.value_counts(normalize=True).to_numpy()
+    return float(-(p * np.log2(p)).sum())
+
+
+def color_summary(runs: dict):
+    """Una fila por run (dict etiqueta -> DataFrame con columnas de `add_color_columns`):
+    fracción de cada categoría, exactitud dentro de las respuestas de matiz compatible, mediana y p90
+    del error de matiz en grados (respuestas con color), nombres distintos, entropía de los nombres
+    predichos (bits) y fracción que coincide con el lector del techo."""
+    import pandas as pd
+
+    rows = []
+    for label, df in runs.items():
+        cat = pd.Series(df["c_category"])
+        frac = {c: float((cat == c).mean()) for c in CATEGORIES}
+        said = df["c_hue_err"].notna()
+        deg = df.loc[said, "c_hue_err"].astype(float) * 360
+        ok_or_compat = frac["correcto"] + frac["matiz compatible"]
+        rows.append({"run": label, "n": len(df), **frac,
+                     "matiz bien (correcto + compatible)": ok_or_compat,
+                     "exactitud | matiz bien": frac["correcto"] / ok_or_compat if ok_or_compat else float("nan"),
+                     "error matiz mediana (°)": float(deg.median()) if len(deg) else float("nan"),
+                     "error matiz p90 (°)": float(deg.quantile(0.9)) if len(deg) else float("nan"),
+                     "nombres distintos": int(pd.Series(df["pred_color"]).dropna().nunique()),
+                     "H nombres (bits)": _entropy_bits(df["pred_color"]),
+                     "= lector del techo": float(pd.Series(df["c_as_ceiling"]).mean())})
+    return pd.DataFrame(rows).set_index("run")
+
+
+def accuracy_by_palette(runs: dict):
+    """Exactitud de color por paleta del nombre de referencia (tab | css | xkcd), y la fracción con el
+    matiz bien (correcto + compatible). Columnas MultiIndex (medida, paleta)."""
+    import pandas as pd
+
+    rows = []
+    for label, df in runs.items():
+        cat = pd.Series(df["c_category"], index=df.index)
+        pal = pd.Series(df["c_ref_palette"], index=df.index)
+        for p in PALETTES:
+            m = pal == p
+            rows.append({"run": label, "paleta": p, "n": int(m.sum()),
+                         "exactitud": float((cat[m] == "correcto").mean()) if m.any() else float("nan"),
+                         "matiz bien": float(cat[m].isin(["correcto", "matiz compatible"]).mean()) if m.any()
+                         else float("nan")})
+    t = pd.DataFrame(rows)
+    return t.pivot(index="run", columns="paleta", values=["exactitud", "matiz bien", "n"]).reindex(
+        columns=PALETTES, level=1).loc[list(runs)]
+
+
+def accuracy_by_hue(runs: dict, n_bins: int = 24, measure: str = "exactitud"):
+    """Por intervalo del matiz verdadero (centro en grados): exactitud de color (`measure="exactitud"`)
+    o fracción con el matiz bien (`measure="matiz bien"`). Una columna por run."""
+    import pandas as pd
+
+    out = {}
+    for label, df in runs.items():
+        b = np.minimum((np.asarray(df["true_hue"], dtype=float) * n_bins).astype(int), n_bins - 1)
+        cat = pd.Series(df["c_category"], index=df.index)
+        hit = (cat == "correcto") if measure == "exactitud" else cat.isin(["correcto", "matiz compatible"])
+        out[label] = pd.Series(hit.to_numpy(dtype=float)).groupby(b).mean()
+    t = pd.DataFrame(out)
+    t.index = [(i + 0.5) * 360 / n_bins for i in t.index]
+    t.index.name = "matiz (°)"
+    return t
+
+
+def name_usage(df, top: int = 10):
+    """Nombres de color más usados por un run: veces, fracción de las respuestas, exactitud cuando lo usa,
+    paletas en que existe el nombre y término básico."""
+    import pandas as pd
+
+    said = df[pd.Series(df["pred_color"], index=df.index).notna()]
+    if said.empty:
+        return pd.DataFrame()
+    g = said.groupby("pred_color")
+    t = pd.DataFrame({"n": g.size(), "exactitud al usarlo": g["ok_color"].mean()})
+    t["frac respuestas"] = t["n"] / len(df)
+    t["paletas"] = [",".join(palettes_of(n)) for n in t.index]
+    t["término básico"] = [basic_term(candidates(n)[0][1]) if candidates(n) else None for n in t.index]
+    return t.sort_values("n", ascending=False).head(top)
+
+
+# ── Figuras ─────────────────────────────────────────────────────────────────────────────────────
+CATEGORY_COLORS = {"correcto": "#2a9d8f", "matiz compatible": "#e9c46a", "matiz incompatible": "#e76f51",
+                   "omitido": "#bbbbbb"}
+
+
+def plot_color_breakdown(ax, summary, ceiling: float | None = None):
+    """Barras horizontales apiladas con la fracción de cada categoría por run (`color_summary`)."""
+    labels = list(summary.index)
+    left = np.zeros(len(labels))
+    for c in CATEGORIES:
+        v = summary[c].to_numpy(dtype=float)
+        ax.barh(range(len(labels)), v, left=left, color=CATEGORY_COLORS[c], label=c, edgecolor="w", lw=0.5)
+        for i, (x0, w) in enumerate(zip(left, v)):
+            if w >= 0.06:
+                ax.text(x0 + w / 2, i, f"{w:.2f}", ha="center", va="center", fontsize=7)
+        left += v
+    if ceiling is not None:
+        ax.axvline(ceiling, color="k", ls="--", lw=1, label=f"techo del color ({ceiling:.3f})")
+    ax.set_yticks(range(len(labels)), labels, fontsize=8)
+    ax.invert_yaxis()
+    ax.set_xlim(0, 1)
+    ax.set_xlabel("fracción de imágenes")
+    ax.legend(fontsize=7, ncol=3, loc="lower center", bbox_to_anchor=(0.5, 1.0))
+    ax.grid(False)
+
+
+def plot_hue_error_cdf(ax, runs: dict, tol: float, ref=None):
+    """Distribución acumulada del error de matiz (grados) entre las respuestas con color. Con `ref`
+    (de `color_reference`) agrega la curva de los nombres del propio dataset."""
+    grid = np.linspace(0, 180, 361)
+    if ref is not None:
+        e = np.sort(ref["ref_hue_err"].dropna().to_numpy() * 360)
+        ax.plot(grid, np.searchsorted(e, grid, side="right") / max(len(e), 1), "k:", lw=1.5,
+                label="nombres del dataset")
+    for label, df in runs.items():
+        e = df["c_hue_err"].dropna().to_numpy(dtype=float) * 360
+        if len(e):
+            e = np.sort(e)
+            ax.plot(grid, np.searchsorted(e, grid, side="right") / len(e), lw=1.2, label=label)
+    ax.axvline(tol * 360, color="grey", ls="--", lw=1, label=f"tolerancia ({tol * 360:.0f}°)")
+    ax.set(xlabel="error de matiz del nombre predicho (°)", ylabel="fracción acumulada", xlim=(0, 180), ylim=(0, 1))
+    ax.legend(fontsize=7)
+
+
+def plot_accuracy_by_hue(ax, table, ylabel: str = "exactitud de color"):
+    """Curvas de `accuracy_by_hue` con una franja de matiz debajo del eje."""
+    import matplotlib.colors as mcolors
+
+    for c in table.columns:
+        ls = "k--" if c == CEILING_LABEL else "-"
+        ax.plot(table.index, table[c], ls, marker=".", lw=1.2, label=c)
+    strip = mcolors.hsv_to_rgb(np.stack([np.linspace(0, 1, 360), np.ones(360), np.ones(360)], axis=-1))
+    ax.imshow(strip[None], extent=(0, 360, -0.08, -0.02), aspect="auto")
+    ax.set(xlim=(0, 360), ylim=(-0.08, 1.0), xlabel="matiz verdadero del objeto (°)", ylabel=ylabel)
+    ax.set_xticks(range(0, 361, 60))
+    ax.legend(fontsize=7, ncol=2)
