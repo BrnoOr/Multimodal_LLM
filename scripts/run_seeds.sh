@@ -25,7 +25,9 @@ STOP=0; CHILD=0
 trap 'STOP=1; [[ $CHILD -gt 0 ]] && kill -TERM "$CHILD" 2>/dev/null' TERM INT
 
 step() {   # step <script> <cola> <semilla> <etiqueta>
-  local script="$1" queue="$2" seed="$3" tag="$4" sub="$TMP/${tag}_s$3.txt"
+  # dos líneas: en un mismo `local`, los valores se expanden antes de asignar (tag aún no existiría)
+  local script="$1" queue="$2" seed="$3" tag="$4"
+  local sub="$TMP/${tag}_s${seed}.txt"
   grep -E "^[^#]*(seed=${seed}([[:space:]]|$)|_s${seed}[_/])" "$queue" > "$sub" || true
   if [[ ! -s "$sub" ]]; then
     echo "[seeds] ERROR: ninguna línea de $queue para la semilla $seed" >&2
