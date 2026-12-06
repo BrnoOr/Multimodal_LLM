@@ -1,0 +1,8 @@
+# Variabilidad entre semillas: Y-Decoder de la etapa 2 de VL-JEPA para cada semilla (después de stage2_seeds_train.txt).
+# Cada semilla tiene su propio Y-Encoder ajustado, así que necesita su propio decodificador: misma receta que la
+# sección 4 de ydecoder_msrvtt.txt (20 épocas, k = 8, partiendo del genérico MSR-VTT), con la misma semilla.
+# exp_id: ydec_vljepa_open_msrvtt_nf4_ft_nf4_k8_r64_e20_cont_s<N>. Lo encadena scripts/run_seeds.sh.
+model=vljepa seed=1 model.adapter_path=runs/train_vljepa_open_msrvtt_nf4_p1_attributes_r64_lr0.0005_e1_s1/adapter_best decoder.text_source=m3di decoder.prefix_len=8 decoder.init_from=runs/ydec_vljepa_open_msrvtt_nf4_zs_nf4_msrvtt_k8_r64_e3/decoder_best
+model=vljepa seed=2 model.adapter_path=runs/train_vljepa_open_msrvtt_nf4_p1_attributes_r64_lr0.0005_e1_s2/adapter_best decoder.text_source=m3di decoder.prefix_len=8 decoder.init_from=runs/ydec_vljepa_open_msrvtt_nf4_zs_nf4_msrvtt_k8_r64_e3/decoder_best
+model=vljepa seed=3 model.adapter_path=runs/train_vljepa_open_msrvtt_nf4_p1_attributes_r64_lr0.0005_e1_s3/adapter_best decoder.text_source=m3di decoder.prefix_len=8 decoder.init_from=runs/ydec_vljepa_open_msrvtt_nf4_zs_nf4_msrvtt_k8_r64_e3/decoder_best
+model=vljepa seed=4 model.adapter_path=runs/train_vljepa_open_msrvtt_nf4_p1_attributes_r64_lr0.0005_e1_s4/adapter_best decoder.text_source=m3di decoder.prefix_len=8 decoder.init_from=runs/ydec_vljepa_open_msrvtt_nf4_zs_nf4_msrvtt_k8_r64_e3/decoder_best

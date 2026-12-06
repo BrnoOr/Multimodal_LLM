@@ -1,0 +1,24 @@
+# Variabilidad entre semillas (etapa 2, decisión del usuario 06-12-2026): AJUSTE NF4 de los 4 modelos con 4 semillas
+# nuevas (1–4). La semilla 0 es el ajuste ya reportado. Todo lo demás es idéntico a stage2_train.txt: hiperparámetros
+# ganadores de la grilla (configs/train/models/<modelo>.yaml), 1 época, lote 64, p1_attributes, selección del
+# checkpoint en las mismas 500 imágenes de val. La semilla cambia la inicialización de LoRA, el orden de los datos
+# (epoch_permutation) y las máscaras de dropout. exp_id: train_<...>_e1_s<N>.
+# Es un análisis DESCRIPTIVO en val: no cambia ninguna decisión ni el checkpoint reportado, y no toca test.
+#
+# No se lanza solo: lo encadena scripts/run_seeds.sh (por semilla: ajuste -> Y-Decoder de VL-JEPA -> val).
+model=vljepa    seed=1
+model=qwen35    seed=1
+model=internvl3 seed=1
+model=llava_ov  seed=1
+model=vljepa    seed=2
+model=qwen35    seed=2
+model=internvl3 seed=2
+model=llava_ov  seed=2
+model=vljepa    seed=3
+model=qwen35    seed=3
+model=internvl3 seed=3
+model=llava_ov  seed=3
+model=vljepa    seed=4
+model=qwen35    seed=4
+model=internvl3 seed=4
+model=llava_ov  seed=4

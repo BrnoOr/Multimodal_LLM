@@ -406,3 +406,15 @@ VL-JEPA: posición 0.997, x 0.997.
 
   En T1 los cuatro son ≈ 0. El ángulo es parcialmente legible desde el X-Encoder y el Predictor lo descarta (P2 del
   enunciado).
+
+## 11. Variabilidad entre semillas (preparado el 06-12-2026, pendiente de correr)
+
+Decisión del usuario (06-12-2026): repetir **solo el ajuste NF4** de los 4 modelos con **4 semillas nuevas (1–4)**, en
+**una GPU**. Lo demás es idéntico al ajuste reportado (semilla 0). La semilla cambia la inicialización de LoRA, el orden
+de los datos y las máscaras de dropout. VL-JEPA entrena además su propio Y-Decoder en cada semilla.
+
+- Colas: `configs/queues/stage2_seeds_{train,ydec,val}.txt`. Las encadena `scripts/run_seeds.sh` semilla por
+  semilla (ajuste → Y-Decoder → val).
+- Análisis: notebook 03 §7c (`semillas_resumen`, `semillas_entre_modelos`, figura `semillas_variabilidad`).
+- Alcance: descriptivo y solo en val. La cifra principal sigue siendo la semilla 0, y test no se vuelve a usar.
+- Costo estimado: ≈ 12 h de GPU por semilla (≈ 2 días en total), ≈ 2.5 GB de disco por semilla.
