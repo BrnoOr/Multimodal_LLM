@@ -1,0 +1,9 @@
+,término básico correcto,nombre exacto
+LLaVA-OV · nf4,0.4766,0.197
+LLaVA-OV · bf16,0.5048,0.2158
+InternVL3 · nf4,0.523,0.2165
+InternVL3 · bf16,0.5278,0.219
+Qwen3.5 · nf4,0.5219,0.1244
+Qwen3.5 · bf16,0.5138,0.1336
+VL-JEPA · nf4,0.0311,0.012
+lector del techo,0.7406,0.4104

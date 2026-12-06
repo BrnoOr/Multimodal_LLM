@@ -332,3 +332,77 @@ Bonferroni (p < 0.0083). Tabla: `reports/tables/etapa2/entre_modelos_ajustados.c
   a los tres. En y, VL-JEPA supera a InternVL3 (+0.013).
 - Esto confirma con prueba pareada la lectura de las §6–7 y la aproximación no pareada de test (`resultados_test.md`
   §3). En test no hay prueba pareada (decisión pendiente).
+
+## 10. Matrices de confusión, color en detalle y VL-JEPA por componente (notebook 03 §6b, §6c y §8c, 06-12-2026)
+
+Ejecutado en el cluster con el commit `58c038a`. Figuras y tablas en `reports/{figures,tables}/etapa2/`. El análisis de
+color es **descriptivo** (la métrica sigue siendo D1). Tolerancia de matiz: 28.2° (p95 en train).
+
+> Detalle corregido después de ejecutar: en `confusion_resumen.csv`, la columna "confusión principal" muestra
+> `clase → clase (0.0000)` cuando el modelo no comete errores en ese atributo. El código ya está corregido
+> (`— (sin errores)`) y el CSV se arregla con la próxima ejecución. Las cifras no cambian.
+
+### 10a. Confusiones de forma y posición tras el ajuste
+
+Ajustados NF4: forma, x, y y posición 3 × 3 ≥ 0.987 en los cuatro modelos. Lo que queda es residual y concuerda con
+§9. InternVL3 es el más bajo en y y en posición (0.987; `top → mid` 0.76 % del total) y en forma (`head`, 0.985).
+VL-JEPA: posición 0.997, x 0.997.
+
+### 10b. Color: ¿percepción o nombre?
+
+| Run (NF4 salvo indicación) | correcto | matiz compatible | matiz incompatible | matiz bien | exactitud \| matiz bien | nombres (H bits) |
+|---|---|---|---|---|---|---|
+| LLaVA-OV ajustado | 0.259 | 0.709 | 0.033 | 0.968 | 0.268 | 72 (4.90) |
+| LLaVA-OV ajustado bf16 | 0.310 | 0.633 | 0.057 | 0.943 | 0.328 | 33 (3.74) |
+| InternVL3 ajustado | 0.278 | 0.631 | 0.092 | 0.909 | 0.306 | 32 (3.59) |
+| InternVL3 ajustado bf16 | 0.249 | 0.717 | 0.035 | 0.965 | 0.257 | 74 (5.33) |
+| Qwen3.5 ajustado | 0.266 | 0.706 | 0.028 | 0.972 | 0.274 | 75 (5.25) |
+| Qwen3.5 ajustado bf16 | 0.298 | 0.606 | 0.096 | 0.904 | 0.330 | 33 (3.66) |
+| **VL-JEPA ajustado** | 0.234 | 0.749 | **0.017** | **0.983** | 0.238 | 90 (5.92) |
+| lector del techo | 0.410 | 0.575 | 0.015 | 0.985 | 0.417 | 66 (5.05) |
+
+(No hay omisiones de color en los ajustados. Entropía de los nombres de referencia: 5.69 bits.)
+
+- **Tras el ajuste, el error de color es casi todo de nombre, no de percepción.** El "matiz bien" pasa de 0.79–0.81
+  (zero-shot, `p1`) a 0.91–0.98. El matiz incompatible queda en 1.7–9.6 %.
+- **VL-JEPA es el que mejor percibe el matiz y el que peor lo nombra.** Su "matiz bien" (0.983) es prácticamente el del
+  lector del techo (0.985). En la comparación pareada (`color_entre_modelos.csv`, IC95 por bootstrap) supera en
+  "matiz bien" a los tres VLM (Δ = +0.011 a +0.074, IC excluye 0), mientras queda bajo ellos en exactitud
+  (−0.025 a −0.044). **La brecha de VL-JEPA en `attr_mean` (§9) es entonces de elección de nombre, no de percepción.**
+- InternVL3 frente a Qwen3.5: InternVL3 acierta más el nombre (+0.012 [+0.001, +0.023]) pero ve peor el matiz
+  (−0.063 [−0.069, −0.057]).
+- **Elección del nombre dado el matiz:** todos quedan bajo el lector del techo en `exactitud | matiz bien`
+  (0.24–0.33 frente a 0.42). VL-JEPA usa 90 nombres con 5.92 bits de entropía, más que el lector del techo y algo más
+  que la propia referencia.
+  - *Interpretación, no medida:* VL-JEPA reproduce la variedad de nombres del dataset en vez de elegir el más probable
+    para cada matiz, y eso baja la exactitud esperada.
+- **NF4 frente a bf16 en color es sobre todo estrategia de nombre.** LLaVA-OV y Qwen3.5 en bf16 usan 33 nombres
+  (H ≈ 3.7 bits) concentrados en `tab:`: exactitud con referencia `tab` 0.65, frente a 0.41 en NF4. Aciertan más
+  nombres exactos aunque ven peor el matiz. En InternVL3 es al revés.
+- **Por paleta** (`color_por_paleta.csv`): VL-JEPA es el mejor con referencia `css` (0.326) y el peor con `tab` (0.184).
+  El lector del techo da tab 0.51 / css 0.45 / xkcd 0.27.
+- Acuerdo de término básico: VL-JEPA ajustado 0.734, casi el del lector del techo (0.741); los VLM ajustados, 0.61–0.69.
+
+### 10c. VL-JEPA por componente (§8c; 2 000 imágenes de val; `vljepa_componentes*`)
+
+| Atributo | E1 | E2 | E3 | E4 | T1 | T2 | H (bits) |
+|---|---|---|---|---|---|---|---|
+| forma, x, y (exactitud) | ≥ 0.998 | 1.000 | 1.000 | ≥ 0.998 | 1.000 | 1.000 | 2.81 / 1.58 / 1.58 |
+| color (exactitud) | 0.312 | 0.383 | 0.374 | 0.222 | 0.989 | 0.991 | 5.69 |
+| color (información, bits) | 2.27 | 3.23 | 3.21 | 3.35 | 5.62 | 5.65 | 5.69 |
+| matiz continuo (R²) | 0.984 | 0.997 | 0.996 | — | 0.993 | — | — |
+
+- El **matiz** llega intacto hasta Ŝ_Y (R² 0.996 en E3). Los 2.41 bits de brecha entre T1 y E3 corresponden al nombre
+  dentro de la paleta, que el caption contiene y la imagen no.
+- **El texto decodificado (E4) tiene tanta información de color como E3 (3.35 frente a 3.21 bits, cotas inferiores) y
+  menos exactitud (0.222 frente a 0.374).** El decodificador no pierde información de color, pero no elige el nombre
+  más probable, lo que concuerda con la interpretación de 10b. Color del texto E4: matiz bien 0.979, matiz
+  incompatible 0.022 (`vljepa_color_E4_T2.csv`). La exactitud 0.2220 calculada desde el texto coincide con `acc_E4`.
+- Factores que el caption no contiene (`vljepa_componentes_continuos.csv`, R² E1 → E3):
+  - Rotación del objeto: 0.51–0.63 → 0.18–0.28.
+  - Color del foco: 0.87 → 0.80.
+  - Posición del foco: 0.95 → 0.72.
+  - Color de fondo: 0.99 → 0.95.
+
+  En T1 los cuatro son ≈ 0. El ángulo es parcialmente legible desde el X-Encoder y el Predictor lo descarta (P2 del
+  enunciado).

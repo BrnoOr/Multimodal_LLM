@@ -449,3 +449,41 @@ condición intermedia. Su exactitud zero-shot está acotada por el vocabulario d
 ≈ 0.12, §7c). Además, el lector se entrenó con S_Y del Y-Encoder en NF4, que está desplazado respecto de bf16
 (coseno 0.876, §7.4). Por recuperación, el checkpoint no discrimina entre imágenes de M3DI, ni siquiera en bf16
 (§7.4).
+
+## 9. Matrices de confusión y color en detalle (notebook 02 §5–§6, ejecutado en el cluster el 06-12-2026)
+
+Commit `58c038a`; val completo (10 000), NF4 con el prompt elegido (VL-JEPA: `p4m_multiexample`). Figuras y tablas en
+`reports/{figures,tables}/etapa1/` (`confusion_*`, `color_*`). El análisis de color es **descriptivo**: la métrica del
+protocolo sigue siendo el nombre exacto sin prefijo (D1). Tolerancia de matiz (p95 en train): **0.0783 = 28.2°**.
+
+**Matrices de confusión** (`confusion_resumen.csv`, `confusion_por_clase.csv`):
+
+| Modelo | forma | x | y | posición 3 × 3 | Patrón dominante |
+|---|---|---|---|---|---|
+| LLaVA-OV (`p3_json`) | 0.373 | 0.338 | 0.330 | 0.119 | responde `top-right` en el 85–97 % de cada fila; `head → hare` 13.9 % del total |
+| InternVL3 (`p1`) | 0.201 | 0.397 | 0.282 | 0.125 | omite la forma (75 %); posición atraída a `mid-center` |
+| Qwen3.5 (`p1`) | 0.138 | 0.820 | 0.582 | 0.513 | omite la forma (77 %); `mid-center` atrae la fila superior; `mid-left → bottom-left` 0.51 |
+| VL-JEPA (`p4m`) | 0.003 | 0.000 | 0.000 | 0.000 | omite casi todo (lector genérico) |
+
+Ningún modelo acierta nunca `armadillo` en zero-shot (exactitud de clase 0.00).
+
+**Color** (`color_descomposicion.csv`; fracción de las 10 000 imágenes):
+
+| Run | correcto | matiz compatible | matiz incompatible | omitido | matiz bien | exactitud \| matiz bien | nombres (H bits) |
+|---|---|---|---|---|---|---|---|
+| LLaVA-OV · nf4 | 0.197 | 0.529 | 0.255 | 0.019 | 0.726 | 0.271 | 12 (2.59) |
+| InternVL3 · nf4 | 0.217 | 0.581 | 0.172 | 0.030 | 0.797 | 0.272 | 38 (2.96) |
+| Qwen3.5 · nf4 | 0.124 | 0.686 | 0.189 | 0.000 | 0.811 | 0.153 | 93 (4.74) |
+| VL-JEPA · nf4 | 0.012 | 0.074 | 0.309 | 0.605 | 0.086 | 0.140 | 23 (1.93) |
+| lector del techo | 0.410 | 0.575 | 0.015 | 0 | 0.985 | 0.417 | 66 (5.05) |
+
+- **Los VLM zero-shot ven el matiz en el 73–81 % de las imágenes**, frente al 98.5 % del lector del techo. Así, en
+  zero-shot hay error de percepción (17–26 % de matiz incompatible) **y** de nombre.
+- **El nombre se pierde sobre todo con las paletas raras** (`color_por_paleta.csv`). Con referencia `tab`, LLaVA-OV e
+  InternVL3 aciertan 0.44–0.50 (el lector del techo, 0.51). Con `xkcd` aciertan 0.002–0.005 (el lector, 0.27). Usan
+  pocos nombres comunes (12–38), que coinciden con la paleta Tableau. Qwen3.5 usa más nombres (93) y acierta menos
+  en `tab` (0.22).
+- Acuerdo de término básico (12 prototipos CIELAB): 0.48–0.52 en los VLM, frente a 0.74 del lector del techo
+  (`color_termino_basico.csv`).
+- El control bf16 sube el "matiz bien" en los tres VLM (+0.007 a +0.073). El cambio en exactitud es menor (+0.003 a
+  +0.019).

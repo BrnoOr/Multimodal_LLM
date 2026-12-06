@@ -1,0 +1,7 @@
+A,B,n,Δ exactitud,IC95 exactitud,excluye 0 (exactitud),Δ matiz bien,IC95 matiz bien,excluye 0 (matiz bien),Δ matiz incompatible,IC95 matiz incompatible,excluye 0 (matiz incompatible)
+LLaVA-OV,InternVL3,10000,-0.0189,"[-0.0306, -0.0081]",True,0.059,"[+0.0527, +0.0650]",True,-0.059,"[-0.0652, -0.0527]",True
+LLaVA-OV,Qwen3.5,10000,-0.0073,"[-0.0181, +0.0042]",False,-0.0043,"[-0.0086, +0.0001]",False,0.0043,"[+0.0001, +0.0086]",True
+LLaVA-OV,VL-JEPA,10000,0.025,"[+0.0132, +0.0366]",True,-0.0154,"[-0.0199, -0.0115]",True,0.0154,"[+0.0112, +0.0196]",True
+InternVL3,Qwen3.5,10000,0.0116,"[+0.0010, +0.0229]",True,-0.0633,"[-0.0691, -0.0574]",True,0.0633,"[+0.0575, +0.0691]",True
+InternVL3,VL-JEPA,10000,0.0439,"[+0.0313, +0.0563]",True,-0.0744,"[-0.0807, -0.0683]",True,0.0744,"[+0.0678, +0.0805]",True
+Qwen3.5,VL-JEPA,10000,0.0323,"[+0.0204, +0.0442]",True,-0.0111,"[-0.0154, -0.0072]",True,0.0111,"[+0.0069, +0.0151]",True

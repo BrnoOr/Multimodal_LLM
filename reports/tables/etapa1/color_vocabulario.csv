@@ -1,0 +1,41 @@
+run,pred_color,n,exactitud al usarlo,frac respuestas,paletas,término básico
+LLaVA-OV · nf4,green,2799,0.1579135405501965,0.2799,"tab,css,xkcd",green
+LLaVA-OV · nf4,blue,1741,0.2653647329121195,0.1741,"tab,css,xkcd",gray
+LLaVA-OV · nf4,purple,1696,0.16863207547169812,0.1696,"tab,css,xkcd",purple
+LLaVA-OV · nf4,red,1649,0.3286840509399636,0.1649,"tab,css,xkcd",red
+LLaVA-OV · nf4,yellow,1289,0.10550814584949574,0.1289,"css,xkcd",yellow
+LLaVA-OV · nf4,orange,296,0.2972972972972973,0.0296,"tab,css,xkcd",orange
+LLaVA-OV · nf4,brown,175,0.0,0.0175,"tab,css,xkcd",gray
+LLaVA-OV · nf4,black,121,0.0,0.0121,"css,xkcd",black
+LLaVA-OV · nf4,pink,33,0.3333333333333333,0.0033,"tab,css,xkcd",pink
+LLaVA-OV · nf4,cyan,4,0.75,0.0004,"tab,css,xkcd",cyan
+InternVL3 · nf4,green,2508,0.1726475279106858,0.2508,"tab,css,xkcd",green
+InternVL3 · nf4,purple,1560,0.17307692307692307,0.156,"tab,css,xkcd",purple
+InternVL3 · nf4,blue,1509,0.29953611663353213,0.1509,"tab,css,xkcd",gray
+InternVL3 · nf4,red,1138,0.44727592267135324,0.1138,"tab,css,xkcd",red
+InternVL3 · nf4,yellow,1135,0.11894273127753303,0.1135,"css,xkcd",yellow
+InternVL3 · nf4,pink,652,0.24539877300613497,0.0652,"tab,css,xkcd",pink
+InternVL3 · nf4,orange,623,0.28892455858747995,0.0623,"tab,css,xkcd",orange
+InternVL3 · nf4,teal,347,0.0,0.0347,"css,xkcd",cyan
+InternVL3 · nf4,cyan,77,0.33766233766233766,0.0077,"tab,css,xkcd",cyan
+InternVL3 · nf4,brown,45,0.0,0.0045,"tab,css,xkcd",gray
+Qwen3.5 · nf4,yellow,851,0.10105757931844889,0.0851,"css,xkcd",yellow
+Qwen3.5 · nf4,teal,832,0.0,0.0832,"css,xkcd",cyan
+Qwen3.5 · nf4,blue,704,0.3650568181818182,0.0704,"tab,css,xkcd",gray
+Qwen3.5 · nf4,bright green,671,0.046199701937406856,0.0671,xkcd,green
+Qwen3.5 · nf4,pink,606,0.16996699669966997,0.0606,"tab,css,xkcd",pink
+Qwen3.5 · nf4,magenta,605,0.14710743801652892,0.0605,"css,xkcd",magenta
+Qwen3.5 · nf4,green,583,0.2469982847341338,0.0583,"tab,css,xkcd",green
+Qwen3.5 · nf4,bright yellow,543,0.05156537753222836,0.0543,xkcd,yellow
+Qwen3.5 · nf4,orange,520,0.25769230769230766,0.052,"tab,css,xkcd",orange
+Qwen3.5 · nf4,purple,518,0.14671814671814673,0.0518,"tab,css,xkcd",purple
+VL-JEPA · nf4,pink,2630,0.035361216730038024,0.263,"tab,css,xkcd",pink
+VL-JEPA · nf4,green,371,0.06199460916442048,0.0371,"tab,css,xkcd",green
+VL-JEPA · nf4,dark,318,0.0,0.0318,xkcd,black
+VL-JEPA · nf4,forest,172,0.0,0.0172,xkcd,green
+VL-JEPA · nf4,sky,110,0.0,0.011,xkcd,cyan
+VL-JEPA · nf4,brown,77,0.0,0.0077,"tab,css,xkcd",gray
+VL-JEPA · nf4,desert,71,0.0,0.0071,xkcd,gray
+VL-JEPA · nf4,grass,44,0.0,0.0044,xkcd,green
+VL-JEPA · nf4,red,41,0.07317073170731707,0.0041,"tab,css,xkcd",red
+VL-JEPA · nf4,white,35,0.0,0.0035,"css,xkcd",white

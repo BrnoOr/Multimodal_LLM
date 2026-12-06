@@ -1,0 +1,13 @@
+,término básico correcto,nombre exacto
+LLaVA-OV · zero-shot,0.4824,0.2102
+LLaVA-OV · ajustado,0.67,0.2589
+LLaVA-OV · ajustado bf16,0.6362,0.3098
+InternVL3 · zero-shot,0.523,0.2165
+InternVL3 · ajustado,0.6094,0.2778
+InternVL3 · ajustado bf16,0.6843,0.2485
+Qwen3.5 · zero-shot,0.5219,0.1244
+Qwen3.5 · ajustado,0.687,0.2662
+Qwen3.5 · ajustado bf16,0.5902,0.2981
+VL-JEPA · zero-shot,0.0311,0.0103
+VL-JEPA · ajustado,0.7338,0.2339
+lector del techo,0.7406,0.4104

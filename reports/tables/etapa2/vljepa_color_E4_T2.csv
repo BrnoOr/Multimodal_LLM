@@ -1,0 +1,4 @@
+run,n,correcto,matiz compatible,matiz incompatible,omitido,matiz bien (correcto + compatible),exactitud | matiz bien,error matiz mediana (°),error matiz p90 (°),nombres distintos,H nombres (bits),= lector del techo
+E4: texto desde Ŝ_Y (imagen),2000,0.222,0.7565,0.0215,0.0,0.9784999999999999,0.22687787429739398,5.424290502425677,14.033955416458063,87,5.893730731420043,0.226
+T2: texto desde S_Y (caption),2000,0.991,0.009,0.0,0.0,1.0,0.991,3.9425443632561175,15.143375870120954,91,5.681228635978491,0.4075
+lector del techo (mismas imágenes),2000,0.4095,0.5735,0.017,0.0,0.983,0.4165818921668362,5.040360561504605,17.166747502417525,65,5.017977771910089,1.0

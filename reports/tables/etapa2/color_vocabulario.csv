@@ -1,0 +1,41 @@
+run,pred_color,n,exactitud al usarlo,frac respuestas,paletas,término básico
+LLaVA-OV · ajustado,red,1190,0.37478991596638656,0.119,"tab,css,xkcd",red
+LLaVA-OV · ajustado,olive,974,0.29876796714579057,0.0974,"tab,css,xkcd",yellow
+LLaVA-OV · ajustado,blue,774,0.6382428940568475,0.0774,"tab,css,xkcd",gray
+LLaVA-OV · ajustado,bright teal,590,0.07966101694915254,0.059,xkcd,cyan
+LLaVA-OV · ajustado,pink,540,0.28888888888888886,0.054,"tab,css,xkcd",pink
+LLaVA-OV · ajustado,purple,469,0.2942430703624733,0.0469,"tab,css,xkcd",purple
+LLaVA-OV · ajustado,magenta,410,0.2975609756097561,0.041,"css,xkcd",magenta
+LLaVA-OV · ajustado,orange,407,0.3783783783783784,0.0407,"tab,css,xkcd",orange
+LLaVA-OV · ajustado,bright sky blue,395,0.12151898734177215,0.0395,xkcd,cyan
+LLaVA-OV · ajustado,azure,380,0.13157894736842105,0.038,"css,xkcd",white
+InternVL3 · ajustado,cyan,1998,0.3843843843843844,0.1998,"tab,css,xkcd",cyan
+InternVL3 · ajustado,olive,1424,0.2794943820224719,0.1424,"tab,css,xkcd",yellow
+InternVL3 · ajustado,green,1341,0.27740492170022374,0.1341,"tab,css,xkcd",green
+InternVL3 · ajustado,purple,1150,0.23565217391304347,0.115,"tab,css,xkcd",purple
+InternVL3 · ajustado,orange,739,0.36265223274695535,0.0739,"tab,css,xkcd",orange
+InternVL3 · ajustado,fire engine red,567,0.13756613756613756,0.0567,xkcd,red
+InternVL3 · ajustado,blue,565,0.5575221238938053,0.0565,"tab,css,xkcd",gray
+InternVL3 · ajustado,bright magenta,403,0.11910669975186104,0.0403,xkcd,magenta
+InternVL3 · ajustado,neon red,368,0.11684782608695653,0.0368,xkcd,red
+InternVL3 · ajustado,pink,300,0.2866666666666667,0.03,"tab,css,xkcd",pink
+Qwen3.5 · ajustado,cyan,1066,0.43058161350844276,0.1066,"tab,css,xkcd",cyan
+Qwen3.5 · ajustado,olive,743,0.30686406460296095,0.0743,"tab,css,xkcd",yellow
+Qwen3.5 · ajustado,blue,680,0.5117647058823529,0.068,"tab,css,xkcd",gray
+Qwen3.5 · ajustado,red,665,0.42255639097744363,0.0665,"tab,css,xkcd",red
+Qwen3.5 · ajustado,bright magenta,436,0.13302752293577982,0.0436,xkcd,magenta
+Qwen3.5 · ajustado,green,397,0.30982367758186397,0.0397,"tab,css,xkcd",green
+Qwen3.5 · ajustado,orange,363,0.3774104683195592,0.0363,"tab,css,xkcd",orange
+Qwen3.5 · ajustado,neon yellow,321,0.06853582554517133,0.0321,xkcd,yellow
+Qwen3.5 · ajustado,pink,309,0.313915857605178,0.0309,"tab,css,xkcd",pink
+Qwen3.5 · ajustado,purple,285,0.30526315789473685,0.0285,"tab,css,xkcd",purple
+VL-JEPA · ajustado,red,583,0.48198970840480276,0.0583,"tab,css,xkcd",red
+VL-JEPA · ajustado,blue,527,0.5559772296015181,0.0527,"tab,css,xkcd",gray
+VL-JEPA · ajustado,deeppink,408,0.2622549019607843,0.0408,css,magenta
+VL-JEPA · ajustado,pink,283,0.3286219081272085,0.0283,"tab,css,xkcd",pink
+VL-JEPA · ajustado,magenta,279,0.2903225806451613,0.0279,"css,xkcd",magenta
+VL-JEPA · ajustado,azure,269,0.20074349442379183,0.0269,"css,xkcd",white
+VL-JEPA · ajustado,green,256,0.3984375,0.0256,"tab,css,xkcd",green
+VL-JEPA · ajustado,dodgerblue,248,0.2540322580645161,0.0248,css,blue
+VL-JEPA · ajustado,orange,244,0.42213114754098363,0.0244,"tab,css,xkcd",orange
+VL-JEPA · ajustado,yellow,239,0.27615062761506276,0.0239,"css,xkcd",yellow
