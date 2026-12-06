@@ -28,3 +28,9 @@ logs/*
 # paquetes y respaldos (el repo se versiona con git, no con .zip)
 *.zip
 *.tgz
+
+# informes (solo en el equipo local, no se versionan)
+docs/informe_metodologico.*
+docs/esquema_informe.*
+docs/informe/
+docs/presentacion_avance.pptx

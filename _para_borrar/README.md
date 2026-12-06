@@ -16,6 +16,8 @@ bajo esta carpeta y el usuario decide cuándo eliminarlos. Motivo detallado en `
 | `src/vlmfid/train/{config,collate,jepa,objectives,evaluate,loop,lora}.py`, `scripts/train.py`, `configs/train_anterior/`, `tests/test_train_{units,e2e}.py` (versiones anteriores) | Etapa 2 del protocolo anterior (objetivo canónico, split composicional, banco de VL-JEPA, métricas `macro`/`shape_pos`, test al final del entrenamiento). Reescritos en su lugar el 16-11-2026 según `docs/metodologia.md` §2.3. |
 | `src/vlmfid/data/targets.py`, `tests/test_targets.py`, `notebooks/06_eda_splits.ipynb` | Objetivo canónico y split composicional, que el protocolo actual no usa (el objetivo es el caption original). |
 | `configs/queues/stage2_sweep.txt` | Barrido de solo LR de la etapa 2. Reemplazado el 20-11-2026 por la grilla completa LR × r × multiplicador del conector (`configs/train/grid.yaml`, `configs/queues/stage2_grid.txt`), que incluye esas 12 corridas (r = 64, multiplicador 1). |
+| `docs/contexto_proyecto.md` | Copia antigua (13-11-2026, rama `vl-jepa`) de las instrucciones del proyecto; la versión vigente es `CLAUDE.md` y lo que agregaba (preguntas, bibliografía) está en `docs/enunciado_T7.pdf`. Retirado el 06-12-2026. |
+| `docs/GUIA_LAPTOP_CLUSTER.md` | Guía del flujo laptop → cluster para la rama `modelos` (incluye `git reset --hard origin/modelos`); obsoleta con la rama `reconstruccion`. La reemplazan `SETUP.md` y `docs/pasos_cluster.md`. Retirada el 06-12-2026. |
 
 ## Pendiente de mover o reescribir
 

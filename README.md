@@ -66,7 +66,7 @@ Multimodal_LLM/
 └── runs/<exp_id>/            resultados de cada experimento                (git-ignored)
 ```
 
-El flujo de trabajo entre máquinas (editar en el laptop, subir a GitHub, ejecutar en el cluster) está en [`docs/GUIA_LAPTOP_CLUSTER.md`](docs/GUIA_LAPTOP_CLUSTER.md).
+El flujo de trabajo entre máquinas es editar en el laptop, subir a GitHub y ejecutar en el cluster. La instalación está en [`SETUP.md`](SETUP.md) y los comandos del cluster, paso a paso, en [`docs/pasos_cluster.md`](docs/pasos_cluster.md).
 
 La regla entre `scripts/` y `src/`: **la lógica vive en `src/vlmfid/`** (importable desde tests, notebooks y otros scripts) y **cada script solo parsea argumentos y llama a esa lógica**. Por ejemplo, `build_split` y `disagreement` están en `vlmfid.data`; `scripts/build_manifest.py` los invoca y escribe los archivos, y el notebook de EDA usa las mismas funciones.
 
