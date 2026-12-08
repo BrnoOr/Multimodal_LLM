@@ -171,7 +171,7 @@ def test_lexico_json_y_puntaje(fake_dataset):
 def test_lexico_rechaza_expresion_ambigua():
     spec = OmegaConf.create({"attributes": [{"name": "a", "column": "a",
                                              "values": {"x": ["foo"], "y": ["Foo"]}}]})
-    with pytest.raises(ValueError, match="foo"):
+    with pytest.raises(ValueError, match="(?i)foo"):
         LexiconScorer(spec)
 
 

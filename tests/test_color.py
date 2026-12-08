@@ -249,7 +249,12 @@ def test_name_report():
 def test_categoria_del_generador():
     v = valid_names(2 / 3)
     assert generator_category("blue", "blue", 2 / 3, noise=0.02) == "exacto"
-    assert generator_category(v["tab"], "blue", 2 / 3, noise=0.02) == "otra paleta"
+    # a matiz 2/3 el válido de Tableau es tab:blue, que sin prefijo ES "blue" (exacto). Para "otra paleta" se usa
+    # matiz 1/3: CSS escribe "lime" y Tableau un verde de otro nombre
+    g = valid_names(1 / 3)
+    assert g["css"] == "lime" and normalize(g["tab"]) != "lime"
+    assert generator_category(v["tab"], "blue", 2 / 3, noise=0.02) == "exacto"
+    assert generator_category(g["tab"], "lime", 1 / 3, noise=0.02) == "otra paleta"
     assert generator_category(None, "blue", 2 / 3, noise=0.02) == "omitido"
     assert generator_category("lime", "blue", 2 / 3, noise=0.02) == "error"
     # navy tiene matiz 2/3 exacto pero no es ninguno de los tres válidos: vecino con cualquier ruido > 0
