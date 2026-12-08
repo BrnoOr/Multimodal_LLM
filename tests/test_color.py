@@ -6,6 +6,7 @@ CSS "red" = #ff0000 (matiz 0), "navy" = #000080 y "blue" = #0000ff (matiz 2/3), 
 """
 
 import math
+import numpy as np
 
 import pytest
 
@@ -164,3 +165,125 @@ def test_resumen_y_paletas():
     p = accuracy_by_palette(runs)
     assert p.loc["m", ("exactitud", "tab")] == pytest.approx(1.0)          # v0 es tab:red
     assert p.loc["m", ("n", "css")] == 2                                   # v2 y v3
+
+
+# ── Regla del generador ─────────────────────────────────────────────────────────────────────────
+# Valores esperados desde las tablas de matplotlib: CSS4 "lime" = #00ff00 (matiz 1/3), "blue" = #0000ff
+# (2/3); "aqua" y "cyan" comparten #00ffff y "fuchsia" y "magenta" #ff00ff (en CSS4, orden alfabético,
+# el dict del generador se queda con el último: "cyan", "magenta"). Tableau: tab:red es el más cercano
+# a (1, 0, 0) (distancia² ≈ 0.074 frente a 0.25 de tab:orange).
+from vlmfid.eval.color import (  # noqa: E402
+    GEN_CATEGORIES,
+    add_generator_columns,
+    confusion_pairs,
+    delta_e2000,
+    generator_category,
+    generator_check,
+    generator_names,
+    generator_rgb,
+    generator_summary,
+    interval_of,
+    name_intervals,
+    name_report,
+    render_hue,
+    srgb_to_lab,
+    valid_names,
+)
+
+
+def test_rgb_del_generador():
+    assert generator_rgb(0.0) == pytest.approx([1.0, 0.0, 0.0])
+    assert generator_rgb(1 / 3) == pytest.approx([0.0, 1.0, 0.0])
+    assert generator_rgb(1.0) == pytest.approx([1.0, 0.0, 0.0])          # el matiz es circular
+
+
+def test_nombres_del_generador_css_y_duplicados():
+    assert list(generator_names([1 / 3, 2 / 3], "css")) == ["lime", "blue"]
+    assert generator_names([0.5], "css")[0] == "cyan"                     # aqua/cyan: queda el último
+    assert generator_names([5 / 6], "css")[0] == "magenta"                # fuchsia/magenta
+    assert generator_names([0.0], "tab")[0] == "tab:red"
+
+
+def test_nombres_del_generador_xkcd_tienen_prefijo():
+    out = generator_names(np.linspace(0, 1, 50, endpoint=False), "xkcd")
+    assert all(str(n).startswith("xkcd:") for n in out)
+
+
+def test_valid_names_uno_por_paleta():
+    v = valid_names(2 / 3)
+    assert set(v) == {"tab", "css", "xkcd"} and v["css"] == "blue" and v["tab"].startswith("tab:")
+
+
+def test_generator_check_reproduce_registros_sinteticos():
+    recs = [dict(rec("lime", 1 / 3), id="a"), dict(rec("tab:red", 0.0), id="b"),
+            dict(rec("red", 2 / 3), id="c")]                              # el tercero no sigue la regla
+    summ, mism = generator_check(recs)
+    assert summ.at["total", "reproduce"] == pytest.approx(2 / 3)
+    assert summ.at["tab", "reproduce"] == pytest.approx(1.0)
+    assert mism["id"].tolist() == ["c"] and mism["nombre regla"].iat[0] == "blue"
+
+
+def test_tramos_cubren_el_circulo():
+    for pal in ("tab", "css", "xkcd"):
+        t = name_intervals(pal, n=720)
+        assert t["ancho (°)"].sum() == pytest.approx(360.0)
+    assert interval_of("lime", n=720)["desde (°)"].min() < 120 < interval_of("lime", n=720)["hasta (°)"].max()
+
+
+def test_delta_e2000_valores_de_referencia():
+    # Sharma, Wu y Dalal (2005), tabla de prueba, par 1 y par 7
+    assert float(delta_e2000([50.0, 2.6772, -79.7751], [50.0, 0.0, -82.7485])) == pytest.approx(2.0425, abs=1e-4)
+    assert float(delta_e2000([50.0, 0.0, 0.0], [50.0, -1.0, 2.0])) == pytest.approx(2.3669, abs=1e-4)
+    assert float(delta_e2000(srgb_to_lab([0.2, 0.4, 0.6]), srgb_to_lab([0.2, 0.4, 0.6]))) == pytest.approx(0.0)
+
+
+def test_name_report():
+    card, pairs = name_report(["tab:cyan", "xkcd:bright sky blue", "xkcd:neon blue"])
+    assert card.at["tab:cyan", "hex"] == "#17becf"
+    assert card.at["tab:cyan", "paleta"] == "tab"
+    assert len(pairs) == 3 and (pairs["ΔE2000 (RGB del nombre)"] > 0).all()
+    with pytest.raises(ValueError):
+        name_report(["no es un color"])
+
+
+def test_categoria_del_generador():
+    v = valid_names(2 / 3)
+    assert generator_category("blue", "blue", 2 / 3, noise=0.02) == "exacto"
+    assert generator_category(v["tab"], "blue", 2 / 3, noise=0.02) == "otra paleta"
+    assert generator_category(None, "blue", 2 / 3, noise=0.02) == "omitido"
+    assert generator_category("lime", "blue", 2 / 3, noise=0.02) == "error"
+    # navy tiene matiz 2/3 exacto pero no es ninguno de los tres válidos: vecino con cualquier ruido > 0
+    assert "navy" not in {normalize(x) for x in v.values()}
+    assert generator_category("navy", "blue", 2 / 3, noise=0.02) == "vecino"
+
+
+def normalize(x):
+    from vlmfid.eval.attributes import normalize_color_name
+    return normalize_color_name(x)
+
+
+def test_columnas_resumen_y_pares():
+    ref, tol = color_reference(TRAIN, VAL, q=1.0)
+    tab_lime = valid_names(1 / 3)["tab"]
+    run = pd.DataFrame({"pred_color": ["red", normalize(tab_lime), None, "navy"], "ok_color": [1.0, 0.0, 0.0, 0.0]},
+                       index=["v0", "v1", "v2", "v3"])
+    out = add_generator_columns(add_color_columns(run, ref, tol=tol), ref, noise=0.02)
+    assert out["g_category"].tolist() == ["exacto", "otra paleta", "omitido", "error"]   # navy para rojo
+    assert out["g_valid"].tolist() == [True, True, False, False]
+    s = generator_summary({"m": out})
+    assert set(GEN_CATEGORIES) <= set(s.columns)
+    assert s.at["m", "color válido (exacto + otra paleta)"] == pytest.approx(0.5)
+    p = confusion_pairs(out, ref_raw="xkcd:lime")
+    assert p.index.tolist() == [("xkcd:lime", normalize(tab_lime))]
+
+
+def test_matiz_renderizado_no_usa_la_verdad(tmp_path):
+    from PIL import Image
+
+    a = np.full((64, 64, 3), 128, dtype=np.uint8)                        # fondo gris
+    a[20:44, 20:44] = (np.asarray(generator_rgb(0.3)) * 255).round().astype(np.uint8)
+    p = tmp_path / "x.png"
+    Image.fromarray(a).save(p)
+    assert render_hue(p) == pytest.approx(0.3, abs=0.01)
+    Image.fromarray(np.full((64, 64, 3), 128, dtype=np.uint8)).save(p)  # sin objeto
+    assert math.isnan(render_hue(p))
