@@ -29,8 +29,10 @@ import json
 
 from omegaconf import DictConfig, OmegaConf
 
-from ..config import _load_model, _load_prompt, as_dict
+from ..config import _load_model, _load_prompt, as_dict, dataset_from
+from ..data.datasets import load_dataset_spec, run_prefix
 from ..eval.attributes import METRICS
+from ..eval.scorers import get_scorer
 from ..paths import CONFIGS
 
 TRAIN_CONFIGS = CONFIGS / "train"
@@ -85,7 +87,7 @@ def _fmt_lr(lr: float) -> str:
 def default_exp_id(cfg: DictConfig) -> str:
     t = cfg.train
     mult = float(t.connector_lr_mult)
-    return (f"train_{cfg.model.name}_{cfg.model.quant}_{cfg.prompt.id}_r{cfg.lora.r}_lr{_fmt_lr(t.lr)}"
+    return (f"{run_prefix(cfg.data.dataset)}train_{cfg.model.name}_{cfg.model.quant}_{cfg.prompt.id}_r{cfg.lora.r}_lr{_fmt_lr(t.lr)}"
             + (f"_c{mult:g}" if mult != 1.0 else "") + f"_e{t.epochs}"
             + (f"_s{cfg.seed}" if int(cfg.seed) != 0 else "")
             + (f"_m{t.max_steps}" if t.get("max_steps") else ""))
@@ -107,7 +109,7 @@ def compose_train(args: list[str] | None = None) -> DictConfig:
     prompt_name = kv.pop("prompt", cfg.prompt)
     cfg.model = _load_model(model_name)
     cfg.model_key = model_name
-    cfg.prompt = _load_prompt(str(prompt_name))
+    cfg.prompt = _load_prompt(str(prompt_name), dataset_from(kv, cfg))
     cfg = OmegaConf.merge(cfg, OmegaConf.from_dotlist([f"{k}={v}" for k, v in kv.items()]))
     validate(cfg)
     if cfg.get("exp_id") in (None, "", "null"):
@@ -153,9 +155,9 @@ def validate(cfg: DictConfig) -> None:
         if t.selection_metric != "val_loss":
             raise ValueError("VL-JEPA se selecciona por la InfoNCE en val (P7): train.selection_metric=val_loss. "
                              "Sin Y-Decoder no hay texto que puntuar durante el ajuste.")
-    elif t.selection_metric not in METRICS:
-        raise ValueError(f"VLM: train.selection_metric debe ser una exactitud por atributo {METRICS} (CLAUDE.md §3)")
-    if t.selection_metric not in SELECTION_METRICS:
+    else:
+        _check_vlm_selection(cfg)
+    if t.selection_metric not in SELECTION_METRICS + tuple(get_scorer(cfg.data.dataset).metrics):
         raise ValueError(f"train.selection_metric='{t.selection_metric}' inválido {SELECTION_METRICS}")
     if t.optimizer not in OPTIMIZERS:
         raise ValueError(f"train.optimizer='{t.optimizer}' inválido {OPTIMIZERS}")
@@ -174,6 +176,30 @@ def validate(cfg: DictConfig) -> None:
     for split in (cfg.data.train_split, cfg.data.val_split):
         if str(split) == "test":
             raise ValueError("El entrenamiento no lee test: solo scripts/final_test.py (CLAUDE.md §5)")
+
+
+def _check_vlm_selection(cfg: DictConfig) -> None:
+    """VLM: el checkpoint se elige por exactitud por atributo (CLAUDE.md §3). En un dataset sin atributos
+    (scorer=none) solo se acepta la métrica que declare su `selection_fallback`; si no declara ninguna, el
+    ajuste no corre: elegir otro criterio es una decisión de protocolo, no un valor por defecto."""
+    t, dataset = cfg.train, str(cfg.data.dataset)
+    metrics = tuple(get_scorer(dataset).metrics)
+    if metrics:
+        if dataset != "m3di" and t.selection_metric not in metrics:
+            # el archivo del modelo fija una métrica de M3DI (p. ej. attr_mean, que existe en ambos)
+            raise ValueError(f"{dataset}: train.selection_metric={t.selection_metric!r} no es una métrica del "
+                             f"dataset {metrics}")
+        if t.selection_metric not in metrics:
+            raise ValueError(f"VLM: train.selection_metric debe ser una exactitud por atributo {metrics} "
+                             "(CLAUDE.md §3)")
+        return
+    fallback = load_dataset_spec(dataset).get("selection_fallback")
+    if not fallback:
+        raise ValueError(f"{dataset}: sin atributos (scorer=none) ni `selection_fallback` en "
+                         f"configs/datasets/{dataset}.yaml: falta decidir cómo se elige el checkpoint de los VLM.")
+    if t.selection_metric != fallback:
+        raise ValueError(f"{dataset}: sin atributos, train.selection_metric debe ser {fallback!r} "
+                         "(selection_fallback del dataset)")
 
 
 def strip_resume_safe(cfg: dict) -> dict:

@@ -28,10 +28,17 @@ def manifest_path(split: str, dataset: str = "m3di", variant: str = "base",
     return Path(manifest_dir) / f"{dataset}_{variant}_{split}.parquet"
 
 
-def data_root(variant: str = "base", root: str | Path | None = None) -> Path:
-    """Raíz contra la que se resuelven las `image_path` de una variante."""
+def data_root(variant: str = "base", root: str | Path | None = None, dataset: str = "m3di") -> Path:
+    """Raíz contra la que se resuelven las `image_path` de una variante.
+
+    `root` explícito manda. M3DI usa M3DI_ROOT (como siempre); otro dataset, la raíz de su
+    configs/datasets/<dataset>.yaml (`vlmfid.data.datasets`)."""
     if root:
         return Path(root)
+    if str(dataset or "m3di") != "m3di":
+        from .datasets import variant_root
+
+        return variant_root(dataset, variant)
     return M3DI_ROOT if variant == "base" else GENERATED / variant
 
 
@@ -79,9 +86,18 @@ def load_manifest(split: str, dataset: str = "m3di", limit: int | None = None,
     return to_records(df)
 
 
+# Modos de PIL con más de 8 bits por canal (p. ej. PNG/TIFF de 16 bits, frecuentes en imágenes médicas).
+# `convert("RGB")` los recorta en vez de escalarlos, así que la imagen llegaría saturada al modelo.
+HIGH_BIT_MODES = {"I", "I;16", "I;16B", "I;16L", "I;16N", "F"}
+
+
 class ImageRecordDataset:
     """Dataset map-style (compatible con torch DataLoader): devuelve (registro, imagen PIL RGB).
-    La colación deja listas: cada modelo hace su propio preprocesado."""
+    La colación deja listas: cada modelo hace su propio preprocesado.
+
+    Imágenes de más de 8 bits: se rechazan con un error explícito. Llevarlas a 8 bits (ventana de
+    intensidad, normalización) es una decisión de preprocesamiento que se toma al conocer los datos,
+    no aquí; M3DI (PNG RGB de 8 bits) no pasa por esa rama."""
 
     def __init__(self, records: list[dict], root: str | Path = M3DI_ROOT):
         self.records = records
@@ -93,6 +109,10 @@ class ImageRecordDataset:
     def __getitem__(self, i):
         rec = self.records[i]
         with Image.open(self.root / rec["image_path"]) as im:
+            if im.mode in HIGH_BIT_MODES:
+                raise ValueError(
+                    f"{rec['image_path']}: imagen en modo {im.mode} (más de 8 bits). Falta decidir cómo llevarla a "
+                    "8 bits (ventana de intensidad) antes de pasarla a los modelos: ver docs/datos_clinicos.md.")
             img = im.convert("RGB")
         return rec, img
 

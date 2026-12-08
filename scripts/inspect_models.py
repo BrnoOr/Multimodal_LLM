@@ -199,7 +199,7 @@ def main(argv=None) -> int:
 
     n = int(cfg.inspect.n)
     recs = load_manifest("val", cfg.data.dataset, n, cfg.data.subset_seed, variant=cfg.data.variant)
-    ds = ImageRecordDataset(recs, data_root(cfg.data.variant, cfg.data.get("root")))
+    ds = ImageRecordDataset(recs, data_root(cfg.data.variant, cfg.data.get("root"), cfg.data.dataset))
     recs, imgs = ImageRecordDataset.collate([ds[i] for i in range(len(ds))])
     prompt_text = render(cfg.prompt)
 

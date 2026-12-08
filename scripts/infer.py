@@ -103,7 +103,7 @@ def run(cfg) -> int:
     print(f"[infer] modelo cargado: {json.dumps(info)}", flush=True)
 
     loader = DataLoader(
-        ImageRecordDataset(todo, data_root(cfg.data.variant, cfg.data.get("root"))),
+        ImageRecordDataset(todo, data_root(cfg.data.variant, cfg.data.get("root"), cfg.data.dataset)),
         batch_size=int(cfg.infer.batch_size),
         num_workers=int(cfg.data.num_workers),
         collate_fn=ImageRecordDataset.collate,

@@ -2,12 +2,13 @@
 
 Una configuración resuelta = defaults.yaml
     ⊕ configs/models/<model>.yaml       (en la clave `model`)
-    ⊕ configs/prompts.yaml[<prompt>]    (catálogo único; la entrada va en la clave `prompt`)
+    ⊕ <catálogo del dataset>[<prompt>]  (configs/prompts.yaml para M3DI; el de configs/datasets/<data.dataset>.yaml
+                                         para otro dataset; la entrada va en la clave `prompt`)
     ⊕ configs/experiments/<exp>.yaml (opcional; puede fijar model, prompt y overrides)
     ⊕ overrides por línea de comandos (sintaxis dotlist: data.limit=100)
 
-exp_id por defecto: <stage>_<model.name>_<quant>_<prompt.id>_<split>[_<variant>][_n<limit>]
-(la variante solo aparece si no es "base")
+exp_id por defecto: [<dataset>_]<stage>_<model.name>_<quant>_<prompt.id>_<split>[_<variant>][_n<limit>]
+(la variante solo aparece si no es "base"; el dataset, solo si no es M3DI)
 
 Ejemplos:
     compose(["model=llava_ov", "prompt=p0_minimal", "data.limit=50"])
@@ -48,18 +49,38 @@ def _load_model(name: str) -> DictConfig:
     return OmegaConf.load(path)
 
 
-def load_prompt_catalog() -> DictConfig:
-    return OmegaConf.load(PROMPT_CATALOG)
+def prompt_catalog_for(dataset: str | None = None) -> Path:
+    """Catálogo de prompts de un dataset. M3DI: configs/prompts.yaml (congelado al cerrar la etapa 1)."""
+    if str(dataset or "m3di") == "m3di":
+        return PROMPT_CATALOG
+    from .data.datasets import prompt_catalog_path
+
+    return prompt_catalog_path(dataset)
 
 
-def _load_prompt(name: str) -> DictConfig:
-    catalog = load_prompt_catalog()
+def load_prompt_catalog(dataset: str | None = None) -> DictConfig:
+    return OmegaConf.load(prompt_catalog_for(dataset))
+
+
+def _load_prompt(name: str, dataset: str | None = None) -> DictConfig:
+    path = prompt_catalog_for(dataset)
+    catalog = OmegaConf.load(path)
     if name not in catalog:
-        raise FileNotFoundError(f"'{name}' no está en {PROMPT_CATALOG}. Prompts: {list(catalog)}")
+        raise FileNotFoundError(f"'{name}' no está en {path}. Prompts: {list(catalog)}")
     entry = catalog[name]
     if entry.get("id") != name:
-        raise ValueError(f"{PROMPT_CATALOG}: la entrada '{name}' tiene id '{entry.get('id')}'")
+        raise ValueError(f"{path}: la entrada '{name}' tiene id '{entry.get('id')}'")
     return entry
+
+
+def dataset_from(kv: dict, base: DictConfig, overrides: DictConfig | None = None) -> str:
+    """Dataset efectivo antes de cargar el prompt: CLI (data.dataset=) > experimento > archivo base."""
+    if kv.get("data.dataset"):
+        return str(kv["data.dataset"])
+    ov = as_dict(overrides) if overrides is not None else {}
+    if ov.get("data.dataset"):
+        return str(ov["data.dataset"])
+    return str(OmegaConf.select(base, "data.dataset") or "m3di")
 
 
 _LOADERS = {"model": _load_model, "prompt": _load_prompt}
@@ -98,8 +119,8 @@ def compose(args: list[str] | None = None) -> DictConfig:
         if group in kv:
             cfg[group] = kv.pop(group)
     model_name, prompt_name = str(cfg.model), str(cfg.prompt)
-    cfg.model = _LOADERS["model"](model_name)
-    cfg.prompt = _LOADERS["prompt"](prompt_name)
+    cfg.model = _load_model(model_name)
+    cfg.prompt = _load_prompt(prompt_name, dataset_from(kv, cfg, exp_overrides))
 
     # overrides del experimento y luego de la CLI (dotlist)
     for dotted, value in as_dict(exp_overrides).items():
@@ -112,8 +133,10 @@ def compose(args: list[str] | None = None) -> DictConfig:
         limit = cfg.data.get("limit")
         variant = cfg.data.get("variant", "base")
         suffix = (f"_{variant}" if variant != "base" else "") + (f"_n{limit}" if limit else "")
-        cfg.exp_id = (f"{cfg.stage}_{cfg.model.name}_{cfg.model.quant}_{cfg.prompt.id}_"
-                      f"{cfg.data.split}{suffix}")
+        from .data.datasets import run_prefix
+
+        cfg.exp_id = (f"{run_prefix(cfg.data.dataset)}{cfg.stage}_{cfg.model.name}_{cfg.model.quant}_"
+                      f"{cfg.prompt.id}_{cfg.data.split}{suffix}")
     if cfg.infer.get("batch_size") is None:
         cfg.infer.batch_size = cfg.model.get("batch_size", 8)
     return cfg

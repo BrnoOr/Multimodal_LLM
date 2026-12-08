@@ -1,0 +1,10 @@
+# Multimodal3DIdent: el dataset de las etapas 1 y 2 (vlmfid.data.datasets).
+# Nada de esto cambia su comportamiento: la raíz sigue siendo M3DI_ROOT, el layout el de vlmfid.data.m3di,
+# el extractor el de vlmfid.eval.attributes y los prompts los de configs/prompts.yaml.
+name: m3di
+root_env: M3DI_ROOT
+default_root: data/raw/m3di
+layout: m3di
+prompts: configs/prompts.yaml
+scorer: m3di
+selection_fallback: null

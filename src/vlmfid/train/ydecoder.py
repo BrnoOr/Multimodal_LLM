@@ -13,6 +13,9 @@ Protocolo:
               en M3DI se mide en cada evaluación, solo para reportarlo.
       m3di    decodificador AJUSTADO a M3DI (captions de train): etapa 2 y condición intermedia. Mejor
               paso por el techo en val de M3DI (`attr_mean` de Y-Decoder(S_Y)).
+      dataset lo mismo que `m3di`, pero con los captions de train de `data.dataset` (p. ej. los datos
+              clínicos; configs/datasets/). Mejor paso por `attr_mean` del evaluador del dataset o, si no
+              tiene atributos (scorer=none), por CIDEr del caption reconstruido en val.
   * `decoder.init_from`: continúa desde un decodificador ya entrenado (LoRA y prefijo), p. ej. el genérico
     ajustado después con M3DI. Debe tener la misma arquitectura.
   * Un decodificador por Y-Encoder: el preentrenado (etapa 1) y el ajustado (etapa 2, con
@@ -41,23 +44,38 @@ from omegaconf import DictConfig, OmegaConf
 from ..config import to_yaml
 from ..data.manifest import load_manifest
 from ..data.msrvtt import load_msrvtt
-from ..eval.attributes import score_texts
+from ..data.datasets import run_prefix
+from ..eval.scorers import get_scorer
 from ..eval.text_metrics import text_metrics
 from ..models import build_describer
 from ..models.ydecoder import CONFIG_FILE, YDecoder
 from ..paths import RUNS, resolve
 from ..tracking import RunTracker
 
-SOURCES = ("m3di", "msrvtt")
+SOURCES = ("m3di", "msrvtt", "dataset")
 SELECTION = {"m3di": "attr_mean", "msrvtt": "cider"}       # métrica que elige el mejor paso
+
+
+def selection_for(cfg: DictConfig, src: str) -> str:
+    """Métrica que elige el paso. `dataset`: attr_mean si el dataset tiene atributos; si no, CIDEr."""
+    if src != "dataset":
+        return SELECTION[src]
+    return "attr_mean" if get_scorer(_dataset(cfg)).metrics else "cider"
 # lo que debe coincidir entre un decodificador y aquel desde el que continúa (`init_from`)
 ARCH_KEYS = ("llama_name", "quant", "embed_dim", "prefix_len", "normalize_input", "lora.r", "lora.alpha")
+
+
+def _dataset(cfg: DictConfig) -> str:
+    return str(OmegaConf.select(cfg, "data.dataset") or "m3di")
 
 
 def text_source(cfg: DictConfig) -> str:
     src = str(cfg.decoder.get("text_source") or "m3di")
     if src not in SOURCES:
         raise ValueError(f"decoder.text_source={src!r}; opciones: {SOURCES}")
+    ds = _dataset(cfg)
+    if src == "m3di" and ds != "m3di":
+        raise ValueError(f"decoder.text_source=m3di con data.dataset={ds}: usa text_source=dataset")
     return src
 
 
@@ -77,7 +95,7 @@ def default_exp_id(cfg: DictConfig) -> str:
     src = text_source(cfg)
     # Las épocas van en el nombre: sin el sufijo, un run con otras épocas se confundiría con uno ya completo
     # y no se entrenaría. La fuente solo se marca si no es M3DI (los nombres anteriores no la llevan).
-    return (f"ydec_{cfg.model.name}_{cfg.model.quant}_{stage}_{d.quant}" + ("" if src == "m3di" else f"_{src}")
+    return (f"{run_prefix(_dataset(cfg))}ydec_{cfg.model.name}_{cfg.model.quant}_{stage}_{d.quant}" + ("" if src == "m3di" else f"_{src}")
             + f"_k{d.prefix_len}_r{d.lora.r}_e{epochs_for(cfg)}" + ("_cont" if d.get("init_from") else "")
             + (f"_s{cfg.seed}" if int(cfg.seed) != 0 else ""))
 
@@ -98,10 +116,15 @@ def check_init_compatible(d: DictConfig, init_dir: Path) -> None:
         raise ValueError(f"decoder.init_from={init_dir} tiene otra arquitectura (antes, ahora): {diff}")
 
 
-def evaluate_ceiling(decoder: YDecoder, emb: torch.Tensor, records: list[dict]) -> tuple[dict, list[str]]:
-    """Techo en M3DI: reconstruye cada caption desde su propio embedding y mide atributos."""
+def evaluate_ceiling(decoder: YDecoder, emb: torch.Tensor, records: list[dict],
+                     dataset: str = "m3di") -> tuple[dict, list[str]]:
+    """Techo en el dataset: reconstruye cada caption desde su propio embedding y mide atributos
+    (y CIDEr & co. si el dataset no tiene atributos)."""
     texts = decoder.decode(emb)
-    metrics = score_texts(texts, records)
+    scorer = get_scorer(dataset)
+    metrics = scorer.score_texts(texts, records)
+    if not scorer.metrics:
+        metrics |= text_metrics(texts, [r["caption"] for r in records])
     metrics["exact_match"] = sum(t == r["caption"] for t, r in zip(texts, records)) / max(len(records), 1)
     return metrics, texts
 
@@ -119,7 +142,7 @@ def _load_texts(cfg: DictConfig, src: str) -> tuple[list[str], list[dict], list[
     d, t = cfg.decoder, cfg.decoder.train
     m3di_val = lambda limit: load_manifest("val", cfg.data.dataset, limit, cfg.data.subset_seed,  # noqa: E731
                                            variant=cfg.data.variant)
-    if src == "m3di":
+    if src in ("m3di", "dataset"):
         train_recs = load_manifest("train", cfg.data.dataset, None, cfg.data.subset_seed, variant=cfg.data.variant)
         return sorted({r["caption"] for r in train_recs}), m3di_val(int(t.val_limit)), None
     m = d.msrvtt
@@ -155,7 +178,7 @@ def train_ydecoder(cfg: DictConfig) -> int:
 def _run(cfg, d, t, run_dir: Path, summary_path: Path, tracker: RunTracker) -> int:
     t0 = time.time()
     src = text_source(cfg)
-    sel = SELECTION[src]
+    sel = selection_for(cfg, src)
     init_dir = resolve(d.init_from) if d.get("init_from") else None
     if init_dir is not None:
         check_init_compatible(d, init_dir)
@@ -202,18 +225,21 @@ def _run(cfg, d, t, run_dir: Path, summary_path: Path, tracker: RunTracker) -> i
 
     def run_eval(step: int) -> None:
         nonlocal best
-        if src == "m3di":
-            m, texts = evaluate_ceiling(dec, val_emb, val_recs)
+        ds = str(cfg.data.dataset)
+        if src != "msrvtt":
+            m, texts = evaluate_ceiling(dec, val_emb, val_recs, ds)
             rep_texts = None
         else:
             m, texts = evaluate_text(dec, val_emb, val_recs)
-            rm, rep_texts = evaluate_ceiling(dec, report_emb, report_recs)        # solo se reporta
-            m |= {f"m3di_{k}": v for k, v in rm.items()}
+            rm, rep_texts = evaluate_ceiling(dec, report_emb, report_recs, ds)    # solo se reporta
+            m |= {f"m3di_{k}": v for k, v in rm.items()}   # prefijo histórico: es el dataset de data.dataset
         row = {"step": step, **{k: round(v, 5) if isinstance(v, float) else v for k, v in m.items()}}
         better = best is None or m[sel] > best[sel]
         row["is_best"] = better
         _append(run_dir / "val_log.jsonl", row)
-        if src == "m3di":
+        if src == "dataset" or (src == "msrvtt" and ds != "m3di"):
+            detail = " ".join(f"{k}={m[k]:.3f}" for k in (*get_scorer(ds).metrics, sel) if k in m)
+        elif src == "m3di":
             detail = (f"attr_mean={m['attr_mean']:.4f} forma={m['shape']:.3f} x={m['x']:.3f} y={m['y']:.3f} "
                       f"color={m['color']:.3f}")
         else:

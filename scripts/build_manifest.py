@@ -9,7 +9,12 @@ Layout esperado por split (ver src/vlmfid/data/m3di.py):
 Salida:
     data/manifests/m3di_<variant>_<split>.parquet     (image_path relativa a --raw)
 
+Otro dataset (configs/datasets/<nombre>.yaml con layout=table): una tabla con ruta de imagen, caption,
+split y atributos (vlmfid.data.table). Antes de escribir se verifica que ninguna imagen ni ningún grupo
+(`table.group`, p. ej. paciente) aparezca en más de un split.
+
 Uso:
+    uv run python scripts/build_manifest.py --dataset neuro                    # configs/datasets/neuro.yaml
     uv run python scripts/build_manifest.py                                    # base, data/raw/m3di
     uv run python scripts/build_manifest.py --report-disagreement
     uv run python scripts/build_manifest.py --variant ood_colors               # data/generated/ood_colors
@@ -24,6 +29,8 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
+import polars as pl
+
 from vlmfid.data import (
     DESCRIBED,
     NOT_DESCRIBED,
@@ -34,6 +41,8 @@ from vlmfid.data import (
     discrete_text_attributes,
     manifest_path,
 )
+from vlmfid.data.datasets import load_dataset_spec
+from vlmfid.data.table import build_split_table, check_split_leakage
 from vlmfid.paths import MANIFESTS
 
 
@@ -58,9 +67,13 @@ def main(argv=None) -> None:
     ap.add_argument("--report-disagreement", action="store_true")
     args = ap.parse_args(argv)
 
-    raw = args.raw or data_root(args.variant)
-    print(f"raw={raw}  variant={args.variant}  out={args.out}")
+    spec = load_dataset_spec(args.dataset)
+    raw = args.raw or data_root(args.variant, dataset=args.dataset)
+    print(f"dataset={args.dataset}  layout={spec.layout}  raw={raw}  variant={args.variant}  out={args.out}")
     args.out.mkdir(parents=True, exist_ok=True)
+    if spec.layout == "table":
+        build_table(raw, spec, args)
+        return
     attrs = None
     for split in args.splits:
         if not (raw / split).is_dir():
@@ -78,6 +91,25 @@ def main(argv=None) -> None:
     print("Atributos solo en la imagen     :", NOT_DESCRIBED)
     if attrs is not None:
         print("Latentes de texto discretos     :", attrs, " <- base de la exactitud por atributo")
+
+
+def build_table(raw: Path, spec, args) -> None:
+    leak = check_split_leakage(raw, spec, args.splits)
+    if leak["images"] or leak["groups"]:
+        raise SystemExit(f"Fuga entre splits: {leak['images']} imágenes y {leak['groups']} grupos en más de un "
+                         "split. No se escribe ningún manifiesto.")
+    print(f"sin fuga entre splits (imágenes; grupos: {'sí' if leak['groups'] is not None else 'sin table.group'})")
+    for split in args.splits:
+        try:
+            df = build_split_table(raw, split, spec, args.variant)
+        except FileNotFoundError as e:
+            print(f"[{split}] ausente, se omite ({e})")
+            continue
+        path = manifest_path(split, args.dataset, args.variant, args.out)
+        df.write_parquet(path)
+        print(f"  -> {path}  ({df.height} filas, {df.width} columnas)")
+        for c in [str(a.column) for a in (spec.get("attributes") or [])]:
+            print(f"     {c}: {dict(df[c].cast(pl.String).value_counts(sort=True).iter_rows())}")
 
 
 if __name__ == "__main__":

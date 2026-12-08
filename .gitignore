@@ -14,6 +14,9 @@ _para_borrar/
 data/raw/*
 data/generated/*
 data/cache/*
+# manifiestos: solo los de M3DI (público). Los de otros datasets (datos clínicos) nunca se versionan
+data/manifests/*
+!data/manifests/m3di_*.parquet
 !data/**/.gitkeep
 *.pt
 *.safetensors

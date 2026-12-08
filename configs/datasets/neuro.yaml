@@ -1,0 +1,44 @@
+# Datos clínicos del Instituto de Neurocirugía: PLANTILLA a completar cuando lleguen los datos
+# (docs/datos_clinicos.md). Supuesto: se parecen a M3DI (una imagen, un caption de referencia y atributos
+# categóricos por imagen). Todo lo marcado PENDIENTE es una decisión que todavía no se ha tomado: no se
+# rellena con valores inventados.
+#
+# Mientras siga así, el framework puede:
+#   * construir el manifiesto desde una tabla (scripts/build_manifest.py --dataset neuro),
+#   * correr la etapa 1 (zero-shot) con métricas de texto (scorer: none),
+#   * entrenar el Y-Decoder de VL-JEPA con los captions (decoder.text_source=dataset, selección por CIDEr),
+# y se niega a ajustar los VLM hasta que haya atributos (scorer: lexicon) o un `selection_fallback` decidido.
+name: neuro
+root_env: NEURO_ROOT                  # export NEURO_ROOT=/ruta/a/los/datos en el cluster
+default_root: data/raw/neuro          # data/ no se versiona: los datos clínicos nunca van a git
+layout: table
+
+table:
+  file: "{split}.csv"                 # PENDIENTE: o un único archivo con columna de split (ver `split`)
+  image: image_path                   # PENDIENTE: nombre real de la columna (ruta relativa a NEURO_ROOT)
+  caption: caption                    # PENDIENTE: columna con el informe o la descripción de referencia
+  split: null                         # PENDIENTE: columna de split si `file` es un único archivo
+  id: null                            # opcional: identificador de imagen (si no, el nombre del archivo)
+  group: null                         # PENDIENTE: columna de paciente/estudio, para verificar que no haya fuga
+                                      #   entre splits. No se copia al manifiesto.
+
+prompts: configs/prompts_neuro.yaml
+
+# PENDIENTE: lexicon cuando se sepa qué atributos trae cada imagen. Hasta entonces, solo métricas de texto.
+scorer: none
+# PENDIENTE: criterio de selección de checkpoint de los VLM si no hay atributos (p. ej. val_loss). null = el
+# ajuste de los VLM no corre (vlmfid.train.config._check_vlm_selection).
+selection_fallback: null
+
+# Forma esperada con scorer: lexicon (ejemplo ILUSTRATIVO; los atributos y valores reales están PENDIENTES):
+# attributes:
+#   - name: lado                      # nombre de la métrica (exactitud por atributo)
+#     column: lado                    # columna de la tabla con el valor verdadero
+#     values:                         # valor canónico -> expresiones que lo nombran en el texto
+#       izquierdo: [izquierda, izquierdo, left]
+#       derecho: [derecha, derecho, right]
+#   - name: hallazgo
+#     column: hallazgo
+#     values:
+#       ausente: [sin hemorragia, no hemorragia, no hemorrhage]   # la expresión más larga gana a igual inicio
+#       presente: [hemorragia, hemorrhage]

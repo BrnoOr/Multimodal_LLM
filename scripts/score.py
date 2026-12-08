@@ -26,8 +26,9 @@ from pathlib import Path
 
 from omegaconf import OmegaConf
 
-from vlmfid.eval import ATTRIBUTES, METRICS, TEXT_METRICS, color_ceiling, majority_baseline, score_texts, text_metrics
-from vlmfid.eval.attributes import extract, json_mode_for
+from vlmfid.eval import TEXT_METRICS, color_ceiling, majority_baseline, text_metrics
+from vlmfid.eval.attributes import json_mode_for
+from vlmfid.eval.scorers import dataset_of, get_scorer
 from vlmfid.paths import RUNS
 
 
@@ -64,10 +65,12 @@ def score_run(run_dir: Path, with_text: bool = True) -> dict:
     out = {"exp_id": str(cfg.exp_id), "model": str(cfg.model.name), "quant": str(cfg.model.quant),
            "stage": str(cfg.stage), "prompt_id": str(cfg.prompt.id), "split": str(cfg.data.split),
            "json_mode": json_mode, "complete": status.get("status") == "completed"}
-    out |= score_texts(texts, rows, json_mode)
+    scorer = get_scorer(dataset_of(cfg))               # M3DI: vlmfid.eval.attributes, como siempre
+    out["dataset"] = dataset_of(cfg)
+    out |= scorer.score_texts(texts, rows, json_mode)
     # diagnósticos de formato: cuántas respuestas omiten cada atributo (omitir cuenta como error)
-    ext = [extract(t, json_mode) for t in texts]
-    out |= {f"missing_{a}": sum(e[a] is None for e in ext) / len(ext) for a in ATTRIBUTES}
+    ext = [scorer.extract(t, json_mode) for t in texts]
+    out |= {f"missing_{a}": sum(e[a] is None for e in ext) / len(ext) for a in scorer.attributes}
     out["mean_words"] = sum(e["n_words"] for e in ext) / len(ext)
     if json_mode:
         out["json_ok"] = sum(bool(e["json_ok"]) for e in ext) / len(ext)
@@ -105,8 +108,13 @@ def main(argv=None) -> int:
         print("[score] ningún run puntuado", file=sys.stderr)
         return 1
 
-    results.sort(key=lambda m: -m["attr_mean"])
-    cols = ["model", "quant", "prompt_id", "split", "n", "complete", *METRICS]
+    datasets = {m["dataset"] for m in results}
+    if len(datasets) > 1:
+        print(f"[score] runs de datasets distintos {sorted(datasets)}: no van en una misma tabla", file=sys.stderr)
+        return 1
+    metrics = get_scorer(datasets.pop()).metrics
+    results.sort(key=lambda m: -m.get("attr_mean", 0.0))
+    cols = ["model", "quant", "prompt_id", "split", "n", "complete", *metrics]
     cols += [m for m in TEXT_METRICS if m in results[0]]
     print("  ".join(f"{c:>14}" for c in cols))
     for m in results:
@@ -123,7 +131,9 @@ def main(argv=None) -> int:
             w.writeheader()
             w.writerows(results)
         print(f"[score] tabla en {out}")
-    if a.baselines:
+    if a.baselines and results[0]["dataset"] != "m3di":
+        print("[score] --baselines solo está implementado para M3DI", file=sys.stderr)
+    elif a.baselines:
         split = results[0]["split"]
         print(f"[score] líneas base en {split}: {json.dumps(baselines(split), indent=2)}")
     return 0

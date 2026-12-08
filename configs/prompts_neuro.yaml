@@ -1,0 +1,13 @@
+# Catálogo de prompts de los datos clínicos (configs/datasets/neuro.yaml -> prompts).
+# Mismo formato que configs/prompts.yaml: la clave y `id` deben coincidir; `id` entra en el exp_id.
+#
+# PENDIENTE: los prompts con atributos (equivalentes a p1_attributes, p2_constrained, p3_json de M3DI) se
+# escriben cuando se conozcan los atributos y el idioma de los captions. Los de M3DI no sirven: nombran
+# objetos 3D, colores y posiciones.
+
+p0_minimal:
+  id: p0_minimal
+  text: "Describe the image."
+  rationale: >
+    El mismo texto que p0_minimal de M3DI: no depende del dataset. Línea base sin guía y prompt por
+    defecto de scripts/infer.py y del Y-Decoder (que no lo usa: VL-JEPA solo lo toma como consulta).

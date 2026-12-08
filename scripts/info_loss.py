@@ -150,7 +150,7 @@ def run(cfg) -> int:
                                  variant=cfg.data.variant)
         eval_recs = load_manifest("val", cfg.data.dataset, int(i.eval_limit), cfg.data.subset_seed,
                                   variant=cfg.data.variant)
-        root = data_root(cfg.data.variant, cfg.data.get("root"))
+        root = data_root(cfg.data.variant, cfg.data.get("root"), cfg.data.dataset)
         prompt = render(cfg.prompt)
         d = build_describer(cfg.model)
         d.load()

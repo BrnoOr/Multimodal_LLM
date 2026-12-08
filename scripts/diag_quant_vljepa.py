@@ -128,7 +128,7 @@ def run(cfg) -> int:
     tracker.start()
     try:
         recs = load_manifest("val", cfg.data.dataset, int(g.n), cfg.data.subset_seed, variant=cfg.data.variant)
-        root = data_root(cfg.data.variant, cfg.data.get("root"))
+        root = data_root(cfg.data.variant, cfg.data.get("root"), cfg.data.dataset)
         prompt = render(cfg.prompt)
         d = build_describer(cfg.model)
         d.load()

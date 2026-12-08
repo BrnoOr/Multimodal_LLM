@@ -50,6 +50,7 @@ from torch.utils.data import DataLoader
 from ..config import to_yaml
 from ..data.manifest import ImageRecordDataset, data_root, load_manifest
 from ..eval.attributes import json_mode_for
+from ..eval.scorers import get_scorer
 from ..models import build_describer
 from ..paths import RUNS
 from ..prompts import render
@@ -235,7 +236,7 @@ class Trainer:
             val_loss = self._val_loss_lm(model, val_records)
             bs = int(self.cfg.model.get("batch_size", 16))
             metrics, preds = generate_and_score(self.describer, val_records, self.root, self.prompt_text, bs,
-                                                self.amp, self.json_mode)
+                                                self.amp, self.json_mode, dataset=str(self.cfg.data.dataset))
             metrics = {"val_loss": val_loss} | metrics
         set_train_mode(model, self._frozen_modules())
         if preds is not None:
@@ -260,10 +261,13 @@ class Trainer:
         if self.jepa:
             detail = (f"infonce={metrics['val_loss']:.4f} (p→t {metrics['loss_p2t']:.4f}, t→p {metrics['loss_t2p']:.4f}) "
                       f"top1 p→t={metrics['acc_p2t']:.3f} t→p={metrics['acc_t2p']:.3f}")
-        else:
+        elif str(self.cfg.data.dataset) == "m3di":
             detail = (f"attr_mean={metrics['attr_mean']:.4f} forma={metrics['shape']:.3f} x={metrics['x']:.3f} "
                       f"y={metrics['y']:.3f} color={metrics['color']:.3f} val_loss={metrics['val_loss']:.4f} "
                       f"cortadas={metrics['truncated']:.3f}")
+        else:                                       # otro dataset: sus propios atributos (o ninguno)
+            detail = " ".join(f"{m}={metrics[m]:.3f}" for m in get_scorer(self.cfg.data.dataset).metrics)
+            detail += f" val_loss={metrics['val_loss']:.4f} cortadas={metrics['truncated']:.3f}"
         sample = f" | {preds[0]['prediction'][:80]!r}" if preds else ""
         print(f"[val] paso {step}: {detail}{'  *mejor*' if better else ''}  ({row['eval_seconds']} s){sample}",
               flush=True)
@@ -305,7 +309,7 @@ class Trainer:
         self._check_resume_compatible()
         self._seed()
         train_records, val_records = self._records()
-        self.root = data_root(cfg.data.variant, cfg.data.get("root"))
+        self.root = data_root(cfg.data.variant, cfg.data.get("root"), cfg.data.dataset)
         n_steps_epoch = steps_per_epoch(len(train_records), int(t.effective_batch_size), bool(t.drop_last))
         total_steps = n_steps_epoch * int(t.epochs)
         max_steps = t.get("max_steps")
