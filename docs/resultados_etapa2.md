@@ -407,14 +407,123 @@ VL-JEPA: posición 0.997, x 0.997.
   En T1 los cuatro son ≈ 0. El ángulo es parcialmente legible desde el X-Encoder y el Predictor lo descarta (P2 del
   enunciado).
 
-## 11. Variabilidad entre semillas (preparado el 06-12-2026, pendiente de correr)
+## 11. Variabilidad entre semillas (job `s2_seeds`, 06–08-12-2026; notebook 03 §7c, ejecutado el 08-12-2026)
 
 Decisión del usuario (06-12-2026): repetir **solo el ajuste NF4** de los 4 modelos con **4 semillas nuevas (1–4)**, en
-**una GPU**. Lo demás es idéntico al ajuste reportado (semilla 0). La semilla cambia la inicialización de LoRA, el orden
-de los datos y las máscaras de dropout. VL-JEPA entrena además su propio Y-Decoder en cada semilla.
+una GPU. Lo demás es idéntico al ajuste reportado (semilla 0): hiperparámetros ganadores, 1 época, lote 64,
+`p1_attributes` y selección del checkpoint en las mismas 500 imágenes de val. La semilla cambia la inicialización de
+LoRA, el orden de los datos y las máscaras de dropout. VL-JEPA entrena además su propio Y-Decoder en cada semilla.
 
-- Colas: `configs/queues/stage2_seeds_{train,ydec,val}.txt`. Las encadena `scripts/run_seeds.sh` semilla por
-  semilla (ajuste → Y-Decoder → val).
-- Análisis: notebook 03 §7c (`semillas_resumen`, `semillas_entre_modelos`, figura `semillas_variabilidad`).
-- Alcance: descriptivo y solo en val. La cifra principal sigue siendo la semilla 0, y test no se vuelve a usar.
-- Costo estimado: ≈ 12 h de GPU por semilla (≈ 2 días en total), ≈ 2.5 GB de disco por semilla.
+- Colas: `configs/queues/stage2_seeds_{train,ydec,val}.txt`, encadenadas por `scripts/run_seeds.sh` (commit `17fb625`).
+  Los 32 pasos terminaron con código 0; los 16 runs `seeds_s{1..4}_*_val` tienen las 10 000 predicciones.
+- Tablas: `semillas_por_run`, `semillas_resumen`, `semillas_entre_modelos`; figura `semillas_variabilidad`.
+- Alcance: descriptivo y solo en val. Test no se vuelve a usar.
+
+**Por semilla (val completo, 10 000 imágenes):**
+
+| Modelo | | s0 | s1 | s2 | s3 | s4 | media ± DE | mejor paso |
+|---|---|---|---|---|---|---|---|---|
+| LLaVA-OV | attr_mean | 0.8147 | 0.8327 | 0.8220 | **0.8366** | 0.8262 | 0.8264 ± 0.0087 | 400–1400 |
+| | color | 0.259 | 0.332 | 0.295 | 0.365 | 0.308 | 0.312 ± 0.040 | |
+| | color válido (§12) | 0.667 | 0.792 | 0.692 | 0.866 | 0.790 | 0.762 ± 0.081 | |
+| InternVL3 | attr_mean | 0.8152 | 0.8204 | 0.8291 | **0.8359** | 0.8241 | 0.8249 ± 0.0080 | 400–1200 |
+| | color | 0.278 | 0.283 | 0.321 | 0.362 | 0.298 | 0.308 ± 0.034 | |
+| | color válido | 0.689 | 0.668 | 0.785 | 0.856 | 0.748 | 0.749 ± 0.076 | |
+| Qwen3.5 | attr_mean | 0.8159 | 0.8302 | 0.8278 | **0.8376** | 0.8248 | 0.8273 ± 0.0079 | 800–1954 |
+| | color | 0.266 | 0.326 | 0.321 | 0.358 | 0.310 | 0.316 ± 0.033 | |
+| | color válido | 0.676 | 0.765 | 0.760 | 0.847 | 0.749 | 0.759 ± 0.061 | |
+| VL-JEPA | attr_mean | 0.8073 | **0.8143** | 0.8101 | 0.8126 | 0.8096 | 0.8108 ± 0.0027 | 1800–1954 |
+| | color | 0.234 | 0.261 | 0.242 | 0.251 | 0.242 | 0.246 ± 0.010 | |
+| | color válido | 0.598 | 0.647 | 0.603 | 0.622 | 0.602 | 0.614 ± 0.020 | |
+
+(DE con n − 1, 5 semillas. Forma, x e y quedan en 0.98–1.00 en las 20 corridas: toda la variación es de color.)
+
+- **La variación entre semillas supera con creces a la de las imágenes.** El error estándar por muestreo de `attr_mean`
+  es ≈ 0.0012; la DE entre semillas es 6.7–7.4 veces eso en los VLM y 2.5 veces en VL-JEPA. Los IC de §9 (un modelo
+  fijo) subestiman cuánto cambia el resultado al repetir el ajuste.
+- **Los VLM varían más que VL-JEPA** (DE 0.008–0.009 frente a 0.003). En los VLM, el paso elegido salta entre 400 y
+  1954; en VL-JEPA, que elige por InfoNCE y sigue mejorando hasta el final, queda en 1800–1954.
+- **Entre modelos** (`semillas_entre_modelos`, Welch sobre las medias de las 5 semillas; descriptivo):
+  - **Los tres VLM no se distinguen** en ninguna métrica (|Δ| / EE ≤ 0.5 en `attr_mean`, color y color válido).
+  - **VL-JEPA queda bajo cada VLM** en `attr_mean` (Δ = 0.014–0.016, |Δ| / EE = 3.8–4.4) y en color válido
+    (Δ = 0.13–0.15), con **rangos de semillas separados**. En "matiz bien" queda **sobre** los tres (Δ = +0.035 a
+    +0.064, rangos separados). Esto confirma con 5 semillas la lectura de §10b: VL-JEPA percibe mejor el matiz y elige
+    peor el nombre.
+
+**Hallazgo: la semilla 0 es la peor en los 4 modelos, y la 3 la mejor en los 3 VLM.**
+- Bajo semillas intercambiables e independientes entre modelos, que la misma semilla quede última en los cuatro tiene
+  probabilidad 5 · (1/5)⁴ = 0.008.
+- Se descartó una diferencia de código o de configuración: los `config.yaml` de s0 y s1 son idénticos salvo la
+  semilla, y entre el commit de los ajustes de la semilla 0 (`d75a2ab`; `5b6eb93` en VL-JEPA) y `17fb625` no cambió
+  nada en `src/vlmfid/train`, `src/vlmfid/models` ni `src/vlmfid/data`. Mismas versiones de torch, transformers, peft
+  y bitsandbytes.
+- *Hipótesis, no medida:* la semilla fija la permutación de train (`epoch_permutation`), que es **la misma para los 4
+  modelos**. Un orden de datos desfavorable afecta a todos a la vez, y por eso las semillas no son independientes
+  entre modelos. Para confirmarlo habría que separar la semilla del orden de datos de la de la inicialización (no hecho).
+- **Consecuencias:**
+  - Las comparaciones entre modelos con la **misma** semilla siguen siendo justas (mismo orden de datos), y su
+    conclusión no cambia.
+  - Las cifras absolutas de la semilla 0 (§6, §9, test) quedan en el extremo bajo: ≈ 1 punto bajo la media en
+    `attr_mean` y ≈ 5 en color. Para el informe conviene reportar **media ± DE de las 5 semillas** junto a la semilla 0.
+
+## 12. Color según la regla del generador (notebook 03 §6d, ejecutado el 08-12-2026)
+
+**La regla.** Del código del generador (repo `imantdaunhawer/Multimodal3DIdent`, `generate_latents.py`):
+`HSV(h, 1, 1)` → paleta al azar por muestra (Tableau, CSS4 o XKCD de matplotlib) → el color de esa paleta más cercano
+por distancia euclidiana en RGB. Cada imagen tiene así **tres nombres válidos**, uno por paleta. Implementación:
+`vlmfid.eval.color` (sección *Regla del generador*), tests en `tests/test_color.py`.
+
+- **Verificación:** la regla reproduce el **100 %** de los nombres de train (125 000) y de val (10 000), en las tres
+  paletas (`color_regla_generador`). La regla H1–H3 del EDA (notebook 01) reproducía solo ≈ 27 % porque buscaba en las
+  tres paletas juntas, sin condicionar en la paleta del caption.
+- **Ruido del render** (`color_ruido_render`, 2 000 imágenes de val, segmentación por contraste con el fondo, **sin**
+  usar el matiz verdadero): desvío mediano entre el matiz de los pixeles y el latente **20.4°**; p95 97° (cola de
+  segmentaciones fallidas, no usable como umbral). El 11° del EDA estaba sesgado hacia abajo porque su máscara filtraba
+  por el matiz verdadero.
+
+**El ejemplo `tab:cyan` / `xkcd:bright sky blue` / `xkcd:neon blue`** (`color_ejemplo_ficha`, `color_ejemplo_pares`,
+figura `color_ejemplo_tramos`):
+
+| Nombre | hex | matiz | tramo del generador (en su paleta) | ancho |
+|---|---|---|---|---|
+| tab:cyan | #17becf | 185.5° | 145.0°–209.9° | 64.9° |
+| xkcd:neon blue | #04d9ff | 189.1° | 184.5°–190.4° | 5.9° |
+| xkcd:bright sky blue | #02ccfe | 191.9° | 190.4°–198.3° | 7.9° |
+
+- Los dos nombres XKCD son **tramos contiguos dentro del tramo de `tab:cyan`**: para una imagen que en Tableau se llama
+  `tab:cyan`, la respuesta XKCD correcta es `neon blue` o `bright sky blue` según su matiz exacto.
+- Entre los tres hay 2.8°–6.4° de matiz (ΔE2000 entre los RGB de los nombres: 4.8–10.3). Es menos que el ruido del
+  render: **la imagen no permite distinguirlos**. Confundirlos no es un error de percepción.
+- En los runs (`color_ejemplo_en_runs`): con referencia `tab:cyan`, los ajustados dicen sobre todo `cyan` (exacto) o
+  nombres XKCD vecinos (bright teal, bright sky blue, bright aqua) con error mediano de 4°–8°. El lector del techo dice
+  "bright sky blue" para imágenes `tab:cyan`, y eso es correcto en la paleta XKCD.
+
+**Reclasificación de las respuestas** (`color_generador`; umbral de "vecino" = 20.4°, la mediana del ruido):
+
+| Run (NF4 salvo indicación) | exacto | otra paleta | **color válido** | vecino | error | error: matiz mediana |
+|---|---|---|---|---|---|---|
+| LLaVA-OV zero-shot | 0.210 | 0.297 | 0.507 | 0.200 | 0.289 | 35° |
+| LLaVA-OV ajustado | 0.259 | 0.409 | **0.667** | 0.284 | 0.049 | 27° |
+| LLaVA-OV ajustado bf16 | 0.310 | 0.424 | 0.734 | 0.185 | 0.081 | 29° |
+| InternVL3 zero-shot | 0.217 | 0.310 | 0.526 | 0.189 | 0.254 | 33° |
+| InternVL3 ajustado | 0.278 | 0.411 | **0.689** | 0.192 | 0.120 | 32° |
+| InternVL3 ajustado bf16 | 0.249 | 0.390 | 0.639 | 0.312 | 0.049 | 27° |
+| Qwen3.5 zero-shot | 0.124 | 0.184 | 0.308 | 0.384 | 0.308 | 30° |
+| Qwen3.5 ajustado | 0.266 | 0.410 | **0.676** | 0.283 | 0.041 | 27° |
+| Qwen3.5 ajustado bf16 | 0.298 | 0.417 | 0.716 | 0.160 | 0.125 | 32° |
+| VL-JEPA zero-shot | 0.010 | 0.020 | 0.030 | 0.041 | 0.287 | 94° (0.642 omitido) |
+| VL-JEPA ajustado | 0.234 | 0.364 | **0.598** | 0.377 | **0.026** | 40° |
+| lector del techo | 0.410 | 0.589 | 0.999 | 0.001 | 0.000 | — |
+
+- **"Color válido" tiene techo 1 desde el matiz** (el lector del techo llega a 0.999), a diferencia del 0.410 de la
+  exactitud por nombre. Es una métrica **descriptiva**: la del protocolo (D1) y la selección de checkpoints no cambian.
+- **Tras el ajuste, los errores reales de color son pocos: 2.6–12 %** de las imágenes. Del resto de lo que el protocolo
+  cuenta como fallo, 36–41 % es otra paleta (correcto) y 19–38 % es un vecino dentro del ruido del render.
+- **VL-JEPA tiene el menor "color válido" y el menor error.** Usa nombres XKCD finos que caen al lado del correcto
+  (vecino 0.377, el mayor). Concuerda con §10b.
+- **Cautela sobre "vecino":** 20° abarca varios tramos XKCD (de 6°–8° en el ejemplo), así que la categoría es
+  permisiva. Con el p95 del ruido (97°) casi todo sería vecino (`color_generador_umbral`); esa variante no se usa.
+- **Comparación pareada** (`color_generador_entre_modelos`, semilla 0, IC95 por bootstrap): en color válido,
+  InternVL3 > Qwen3.5 (+0.013) y LLaVA-OV < InternVL3 (−0.021) con IC que excluye 0, y los tres VLM superan a VL-JEPA
+  (+0.070 a +0.091). Con 5 semillas (§11), solo la separación VLM–VL-JEPA se sostiene: la DE entre semillas de color
+  válido en los VLM (0.06–0.08) es mayor que las diferencias entre ellos.
