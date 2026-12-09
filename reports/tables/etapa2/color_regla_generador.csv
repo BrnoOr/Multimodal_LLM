@@ -1,0 +1,9 @@
+,paleta,n,reproduce,reproduce sin prefijo
+train,tab,41814,1.0,1.0
+train,css,41473,1.0,1.0
+train,xkcd,41713,1.0,1.0
+train,total,125000,1.0,1.0
+val,tab,3335,1.0,1.0
+val,css,3283,1.0,1.0
+val,xkcd,3382,1.0,1.0
+val,total,10000,1.0,1.0

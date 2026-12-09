@@ -1,0 +1,77 @@
+vista,run,referencia,predicho,n,categoría,error matiz mediana (°)
+(a) referencia tab:cyan,LLaVA-OV · ajustado,tab:cyan,bright teal,189,vecino,7.676430540003157
+(a) referencia tab:cyan,LLaVA-OV · ajustado,tab:cyan,bright sky blue,127,vecino,7.509871881601149
+(a) referencia tab:cyan,LLaVA-OV · ajustado,tab:cyan,azure,82,otra paleta,4.420648100556002
+(a) referencia tab:cyan,LLaVA-OV · ajustado,tab:cyan,springgreen,47,otra paleta,2.3119011115106014
+(a) referencia tab:cyan,LLaVA-OV · ajustado,tab:cyan,cyan,37,exacto,4.358364318282256
+(a) referencia tab:cyan,LLaVA-OV · ajustado,tab:cyan,minty green,36,vecino,4.955021585545718
+(a) referencia tab:cyan,LLaVA-OV · ajustado,tab:cyan,bright aqua,26,vecino,5.36497739394092
+(a) referencia tab:cyan,LLaVA-OV · ajustado,tab:cyan,bright sea green,26,vecino,3.5772311355278097
+(b) dice un nombre del ejemplo,LLaVA-OV · ajustado,tab:cyan,bright sky blue,127,vecino,7.509871881601149
+(b) dice un nombre del ejemplo,LLaVA-OV · ajustado,deepskyblue,bright sky blue,54,otra paleta,3.209775898263918
+(b) dice un nombre del ejemplo,LLaVA-OV · ajustado,xkcd:bright sky blue,bright sky blue,48,exacto,1.5416058058443927
+(b) dice un nombre del ejemplo,LLaVA-OV · ajustado,cyan,bright sky blue,46,vecino,9.975885222521846
+(b) dice un nombre del ejemplo,LLaVA-OV · ajustado,tab:cyan,cyan,37,exacto,4.358364318282256
+(b) dice un nombre del ejemplo,LLaVA-OV · ajustado,xkcd:azure,bright sky blue,28,vecino,9.386886117988784
+(b) dice un nombre del ejemplo,LLaVA-OV · ajustado,xkcd:neon blue,bright sky blue,26,vecino,3.6280387444857065
+(b) dice un nombre del ejemplo,LLaVA-OV · ajustado,xkcd:cyan,bright sky blue,21,vecino,10.09581471041384
+(a) referencia tab:cyan,InternVL3 · ajustado,tab:cyan,cyan,532,exacto,11.430451867582253
+(a) referencia tab:cyan,InternVL3 · ajustado,tab:cyan,green,58,error,28.766312510664868
+(a) referencia tab:cyan,InternVL3 · ajustado,tab:cyan,blue,14,vecino,4.120699405214117
+(a) referencia tab:cyan,InternVL3 · ajustado,tab:cyan,springgreen,2,otra paleta,4.417763076058161
+(b) dice un nombre del ejemplo,InternVL3 · ajustado,tab:cyan,cyan,532,exacto,11.430451867582253
+(b) dice un nombre del ejemplo,InternVL3 · ajustado,cyan,cyan,168,exacto,2.2649010808122494
+(b) dice un nombre del ejemplo,InternVL3 · ajustado,deepskyblue,cyan,128,otra paleta,8.278992895236524
+(b) dice un nombre del ejemplo,InternVL3 · ajustado,mediumspringgreen,cyan,128,otra paleta,18.693598230400127
+(b) dice un nombre del ejemplo,InternVL3 · ajustado,dodgerblue,cyan,112,error,25.96484401089119
+(b) dice un nombre del ejemplo,InternVL3 · ajustado,xkcd:azure,cyan,98,otra paleta,17.22797240669865
+(b) dice un nombre del ejemplo,InternVL3 · ajustado,xkcd:bright sky blue,cyan,98,otra paleta,8.752899395831372
+(b) dice un nombre del ejemplo,InternVL3 · ajustado,tab:blue,cyan,95,error,31.938108013021807
+(a) referencia tab:cyan,Qwen3.5 · ajustado,tab:cyan,cyan,325,exacto,11.59655975349926
+(a) referencia tab:cyan,Qwen3.5 · ajustado,tab:cyan,azure,47,vecino,5.8921703948136095
+(a) referencia tab:cyan,Qwen3.5 · ajustado,tab:cyan,bright aqua,45,vecino,6.230277617429952
+(a) referencia tab:cyan,Qwen3.5 · ajustado,tab:cyan,bright teal,40,vecino,8.09766783167281
+(a) referencia tab:cyan,Qwen3.5 · ajustado,tab:cyan,bright sea green,39,vecino,4.522294536855593
+(a) referencia tab:cyan,Qwen3.5 · ajustado,tab:cyan,minty green,37,vecino,3.8688538763726688
+(a) referencia tab:cyan,Qwen3.5 · ajustado,tab:cyan,bright sky blue,31,vecino,6.416048942633252
+(a) referencia tab:cyan,Qwen3.5 · ajustado,tab:cyan,blue,18,vecino,3.582732872449532
+(b) dice un nombre del ejemplo,Qwen3.5 · ajustado,tab:cyan,cyan,325,exacto,11.59655975349926
+(b) dice un nombre del ejemplo,Qwen3.5 · ajustado,cyan,cyan,96,exacto,2.211328596966353
+(b) dice un nombre del ejemplo,Qwen3.5 · ajustado,deepskyblue,cyan,87,otra paleta,8.860732353661085
+(b) dice un nombre del ejemplo,Qwen3.5 · ajustado,mediumspringgreen,cyan,68,otra paleta,18.619310990052952
+(b) dice un nombre del ejemplo,Qwen3.5 · ajustado,xkcd:azure,cyan,65,otra paleta,17.08527587465106
+(b) dice un nombre del ejemplo,Qwen3.5 · ajustado,xkcd:bright sky blue,cyan,65,otra paleta,8.66531687025265
+(b) dice un nombre del ejemplo,Qwen3.5 · ajustado,dodgerblue,cyan,40,otra paleta,22.57500852020523
+(b) dice un nombre del ejemplo,Qwen3.5 · ajustado,xkcd:cyan,cyan,38,exacto,2.24399046540378
+(a) referencia tab:cyan,VL-JEPA · ajustado,tab:cyan,bright aqua,84,vecino,5.149304746694028
+(a) referencia tab:cyan,VL-JEPA · ajustado,tab:cyan,azure,80,otra paleta,4.071744374071573
+(a) referencia tab:cyan,VL-JEPA · ajustado,tab:cyan,bright sea green,72,vecino,4.862444731810356
+(a) referencia tab:cyan,VL-JEPA · ajustado,tab:cyan,bright sky blue,66,vecino,5.71836687573656
+(a) referencia tab:cyan,VL-JEPA · ajustado,tab:cyan,bright teal,50,vecino,5.991865098118221
+(a) referencia tab:cyan,VL-JEPA · ajustado,tab:cyan,turquoise green,40,vecino,4.465145939565267
+(a) referencia tab:cyan,VL-JEPA · ajustado,tab:cyan,darkturquoise,34,vecino,7.458955561630301
+(a) referencia tab:cyan,VL-JEPA · ajustado,tab:cyan,cyan,28,exacto,4.417779744625847
+(b) dice un nombre del ejemplo,VL-JEPA · ajustado,tab:cyan,bright sky blue,66,vecino,5.71836687573656
+(b) dice un nombre del ejemplo,VL-JEPA · ajustado,deepskyblue,bright sky blue,41,otra paleta,2.8578099169635873
+(b) dice un nombre del ejemplo,VL-JEPA · ajustado,xkcd:bright sky blue,bright sky blue,36,exacto,2.4156890941941
+(b) dice un nombre del ejemplo,VL-JEPA · ajustado,tab:cyan,cyan,28,exacto,4.417779744625847
+(b) dice un nombre del ejemplo,VL-JEPA · ajustado,tab:cyan,neon blue,25,vecino,9.001642352636217
+(b) dice un nombre del ejemplo,VL-JEPA · ajustado,xkcd:azure,bright sky blue,22,vecino,8.850936669766993
+(b) dice un nombre del ejemplo,VL-JEPA · ajustado,cyan,cyan,21,exacto,2.752443779506486
+(b) dice un nombre del ejemplo,VL-JEPA · ajustado,cyan,neon blue,14,vecino,7.042403146708427
+(a) referencia tab:cyan,lector del techo,tab:cyan,cyan,388,exacto,9.97835100170803
+(a) referencia tab:cyan,lector del techo,tab:cyan,bright sky blue,50,otra paleta,2.8654400218929865
+(a) referencia tab:cyan,lector del techo,tab:cyan,deepskyblue,35,otra paleta,3.3033565321645675
+(a) referencia tab:cyan,lector del techo,tab:cyan,springgreen,30,otra paleta,2.3925676133919715
+(a) referencia tab:cyan,lector del techo,tab:cyan,mediumspringgreen,21,otra paleta,2.942967076664438
+(a) referencia tab:cyan,lector del techo,tab:cyan,greenish turquoise,20,otra paleta,0.6454955779744465
+(a) referencia tab:cyan,lector del techo,tab:cyan,dodgerblue,16,otra paleta,3.057073015141716
+(a) referencia tab:cyan,lector del techo,tab:cyan,minty green,14,otra paleta,0.45313529187546275
+(b) dice un nombre del ejemplo,lector del techo,tab:cyan,cyan,388,exacto,9.97835100170803
+(b) dice un nombre del ejemplo,lector del techo,cyan,cyan,172,exacto,2.337212002462188
+(b) dice un nombre del ejemplo,lector del techo,mediumspringgreen,cyan,96,otra paleta,21.397049260107863
+(b) dice un nombre del ejemplo,lector del techo,xkcd:azure,cyan,75,otra paleta,17.79733513529528
+(b) dice un nombre del ejemplo,lector del techo,xkcd:bright sky blue,bright sky blue,69,exacto,2.561739171127897
+(b) dice un nombre del ejemplo,lector del techo,xkcd:cyan,cyan,68,exacto,1.7557885945118878
+(b) dice un nombre del ejemplo,lector del techo,deepskyblue,bright sky blue,57,otra paleta,2.3622109934256974
+(b) dice un nombre del ejemplo,lector del techo,xkcd:bright aqua,cyan,55,otra paleta,6.2267723375179

@@ -1,0 +1,11 @@
+A,B,n,Δ color válido,IC95 color válido,excluye 0 (color válido),Δ error,IC95 error,excluye 0 (error)
+LLaVA-OV · ajustado,InternVL3 · ajustado,10000,-0.0211,"[-0.0336, -0.0086]",True,-0.0708,"[-0.0779, -0.0635]",True
+LLaVA-OV · ajustado,Qwen3.5 · ajustado,10000,-0.0083,"[-0.0195, +0.0035]",False,0.0073,"[+0.0021, +0.0124]",True
+LLaVA-OV · ajustado,VL-JEPA · ajustado,10000,0.0698,"[+0.0571, +0.0817]",True,0.0232,"[+0.0183, +0.0282]",True
+LLaVA-OV · ajustado,lector del techo,10000,-0.332,"[-0.3415, -0.3227]",True,0.0487,"[+0.0445, +0.0528]",True
+InternVL3 · ajustado,Qwen3.5 · ajustado,10000,0.0128,"[+0.0010, +0.0247]",True,0.0781,"[+0.0717, +0.0848]",True
+InternVL3 · ajustado,VL-JEPA · ajustado,10000,0.0909,"[+0.0772, +0.1041]",True,0.094,"[+0.0866, +0.1007]",True
+InternVL3 · ajustado,lector del techo,10000,-0.3109,"[-0.3195, -0.3018]",True,0.1195,"[+0.1132, +0.1263]",True
+Qwen3.5 · ajustado,VL-JEPA · ajustado,10000,0.0781,"[+0.0648, +0.0910]",True,0.0159,"[+0.0111, +0.0209]",True
+Qwen3.5 · ajustado,lector del techo,10000,-0.3237,"[-0.3333, -0.3145]",True,0.0414,"[+0.0375, +0.0453]",True
+VL-JEPA · ajustado,lector del techo,10000,-0.4018,"[-0.4121, -0.3922]",True,0.0255,"[+0.0225, +0.0285]",True
