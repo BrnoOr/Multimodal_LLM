@@ -319,7 +319,12 @@ def test_confusiones_de_todo_val():
     # se excluye el exacto (v0) y no hay color en v2: quedan otra paleta (v1) y error (v3)
     assert len(t) == 2 and set(t["categoría"]) == {"otra paleta", "error"}
     assert t["frac."].sum() == pytest.approx(1.0)
-    assert (t["ΔE2000 nombres"] > 0).all() and (t["ancho tramo ref. (°)"] > 0).all()
+    assert (t["ΔE2000 nombres"] > 0).all()
+    # ancho del tramo de la referencia: "red" es un nombre que el generador produce (tramo > 0); "xkcd:lime" del
+    # fixture no (el nombre XKCD de HSV(1/3, 1, 1) es otro), así que no tiene tramo y queda nan
+    w = t["ancho tramo ref. (°)"]
+    assert w.xs("red", level="referencia").iat[0] > 0
+    assert math.isnan(w.xs("xkcd:lime", level="referencia").iat[0])
     assert len(all_confusions(_run_generador(), exclude=())) == 3
 
 

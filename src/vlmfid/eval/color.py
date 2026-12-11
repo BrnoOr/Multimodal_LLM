@@ -816,7 +816,8 @@ def all_confusions(df, top: int = 25, exclude=("exacto",)):
 
     Columnas: n, fracción de las respuestas no excluidas, categoría del generador más común, mediana del
     error de matiz frente al latente (°), y la distancia entre los dos NOMBRES (Δ matiz y ΔE2000, de
-    `name_distance`) junto al ancho del tramo de la referencia en su paleta. Por defecto se excluyen los
+    `name_distance`) junto al ancho del tramo de la referencia en su paleta (nan si el generador nunca
+    produce ese nombre; no ocurre con referencias reales de M3DI). Por defecto se excluyen los
     aciertos exactos, para ver en qué se equivoca (o en qué "se equivoca" según el protocolo)."""
     import pandas as pd
 
