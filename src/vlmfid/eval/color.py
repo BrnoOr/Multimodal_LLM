@@ -791,3 +791,108 @@ def confusion_pairs(df, ref_raw=None, pred=None, top: int = 15):
     t = pd.DataFrame({"n": g.size(), "categoría": g["categoría"].agg(lambda s: s.mode().iat[0]),
                       "error matiz mediana (°)": g["error matiz (°)"].median()})
     return t.sort_values("n", ascending=False).head(top)
+
+
+# ── Todos los colores (notebook 03 §6e) ─────────────────────────────────────────────────────────
+def name_distance(ref_raw: str, pred) -> tuple[float, float]:
+    """Distancia entre el nombre de referencia crudo y un nombre predicho: (Δ matiz en grados, ΔE2000).
+
+    El nombre predicho viene sin prefijo y puede existir en varias paletas: se toma el homónimo con menor
+    ΔE2000 frente al RGB de la referencia (lectura más favorable, como en `hue_error`). (nan, nan) si
+    alguno de los dos no es de las paletas."""
+    rgb_ref = reference_rgb(ref_raw)
+    cands = candidates(str(pred)) if not _isna(pred) else ()
+    if rgb_ref is None or not cands:
+        return float("nan"), float("nan")
+    lab_ref = srgb_to_lab(np.asarray(rgb_ref))
+    best = min(cands, key=lambda c: float(delta_e2000(lab_ref, srgb_to_lab(np.asarray(c[1])))))
+    rgb = np.asarray(best[1])
+    return (float(circ_dist(hsv(rgb_ref)[0], hsv(rgb)[0])) * 360,
+            float(delta_e2000(lab_ref, srgb_to_lab(rgb))))
+
+
+def all_confusions(df, top: int = 25, exclude=("exacto",)):
+    """Pares (referencia cruda, predicho) más frecuentes de un run en TODO val, sin filtrar por nombre.
+
+    Columnas: n, fracción de las respuestas no excluidas, categoría del generador más común, mediana del
+    error de matiz frente al latente (°), y la distancia entre los dos NOMBRES (Δ matiz y ΔE2000, de
+    `name_distance`) junto al ancho del tramo de la referencia en su paleta. Por defecto se excluyen los
+    aciertos exactos, para ver en qué se equivoca (o en qué "se equivoca" según el protocolo)."""
+    import pandas as pd
+
+    d = df[~pd.Series(df["g_category"]).isin(exclude).to_numpy()]
+    t = confusion_pairs(d, top=len(d) + 1)
+    if t.empty:
+        return t
+    t.insert(1, "frac.", t["n"] / max(int(d["pred_color"].notna().sum()), 1))
+    t = t.head(top).copy()
+    dist = [name_distance(r, p) for r, p in t.index]
+    t["Δ matiz nombres (°)"] = [a for a, _ in dist]
+    t["ΔE2000 nombres"] = [b for _, b in dist]
+    widths = {}
+    for r, _ in t.index:
+        if r not in widths:
+            iv = interval_of(r)
+            widths[r] = float(iv["ancho (°)"].sum()) if len(iv) else float("nan")
+    t["ancho tramo ref. (°)"] = [widths[r] for r, _ in t.index]
+    return t
+
+
+def category_by(df, by: str = "hue", n_bins: int = 12):
+    """Fracción de cada GEN_CATEGORIES según el matiz verdadero (`by="hue"`, `n_bins` intervalos; requiere
+    la columna `true_hue`) o según la paleta del nombre de referencia (`by="palette"`). Incluye n y
+    "color válido"."""
+    import pandas as pd
+
+    if by == "hue":
+        edges = np.linspace(0, 360, n_bins + 1)
+        key = pd.cut(pd.Series(np.asarray(df["true_hue"], dtype=float) * 360 % 360), edges,
+                     right=False, labels=[f"{a:.0f}–{b:.0f}" for a, b in zip(edges[:-1], edges[1:])])
+        name = "matiz (°)"
+    elif by == "palette":
+        key = pd.Series([reference_palette(r) for r in df["g_ref_raw"]])
+        name = "paleta de la referencia"
+    else:
+        raise ValueError("by debe ser 'hue' o 'palette'")
+    cat = pd.Series(np.asarray(df["g_category"]))
+    t = pd.crosstab(key, cat, normalize="index").reindex(columns=list(GEN_CATEGORIES), fill_value=0.0)
+    t["color válido"] = t["exacto"] + t["otra paleta"]
+    t["n"] = key.value_counts().reindex(t.index).to_numpy()
+    t.index.name = name
+    return t
+
+
+def plot_category_by(ax, table, title: str = ""):
+    """Barras apiladas de GEN_CATEGORIES por fila de `category_by`."""
+    left = np.zeros(len(table))
+    y = np.arange(len(table))
+    for c in GEN_CATEGORIES:
+        v = table[c].to_numpy(dtype=float)
+        ax.barh(y, v, left=left, color=GEN_COLORS[c], label=c, height=0.8)
+        left += v
+    ax.set_yticks(y, [str(i) for i in table.index], fontsize=7)
+    ax.invert_yaxis()
+    ax.set(xlim=(0, 1), title=title)
+
+
+def palette_catalog(noise_deg: float | None = None):
+    """Catálogo de los nombres de las tres paletas con el tramo de matiz que el generador les asigna.
+
+    Por paleta: nombres que el generador usa, ancho mediano / mínimo del tramo (°) y, si se da
+    `noise_deg`, cuántos nombres tienen un tramo más angosto que ese ruido (no se distinguen desde la
+    imagen). Devuelve (resumen por paleta, tabla por nombre)."""
+    import pandas as pd
+
+    rows, per_name = [], []
+    for p in PALETTES:
+        t = name_intervals(p).groupby("nombre", as_index=False)["ancho (°)"].sum()
+        t.insert(0, "paleta", p)
+        per_name.append(t)
+        r = {"paleta": p, "nombres usados": len(t), "ancho mediano (°)": float(t["ancho (°)"].median()),
+             "ancho mínimo (°)": float(t["ancho (°)"].min()), "ancho máximo (°)": float(t["ancho (°)"].max())}
+        if noise_deg is not None:
+            r[f"tramo < ruido ({noise_deg:.0f}°)"] = int((t["ancho (°)"] < noise_deg).sum())
+            r["fracción < ruido"] = float((t["ancho (°)"] < noise_deg).mean())
+        rows.append(r)
+    names = pd.concat(per_name, ignore_index=True).sort_values(["paleta", "ancho (°)"])
+    return pd.DataFrame(rows).set_index("paleta"), names.set_index(["paleta", "nombre"])

@@ -292,3 +292,52 @@ def test_matiz_renderizado_no_usa_la_verdad(tmp_path):
     assert render_hue(p) == pytest.approx(0.3, abs=0.01)
     Image.fromarray(np.full((64, 64, 3), 128, dtype=np.uint8)).save(p)  # sin objeto
     assert math.isnan(render_hue(p))
+
+
+# ── Todos los colores (§6e) ─────────────────────────────────────────────────────────────────────
+from vlmfid.eval.color import all_confusions, category_by, name_distance, palette_catalog  # noqa: E402
+
+
+def test_distancia_entre_nombres():
+    assert name_distance("blue", "blue") == pytest.approx((0.0, 0.0), abs=1e-6)
+    dh, de = name_distance("tab:cyan", "bright sky blue")                  # 185.5° frente a 191.9°
+    assert dh == pytest.approx(6.4, abs=0.2) and de > 0
+    assert all(math.isnan(v) for v in name_distance("blue", None))
+    assert all(math.isnan(v) for v in name_distance("blue", "no es un color"))
+
+
+def _run_generador():
+    ref, tol = color_reference(TRAIN, VAL, q=1.0)
+    tab_lime = valid_names(1 / 3)["tab"]
+    run = pd.DataFrame({"pred_color": ["red", normalize(tab_lime), None, "navy"], "ok_color": [1.0, 0.0, 0.0, 0.0]},
+                       index=["v0", "v1", "v2", "v3"])
+    return add_generator_columns(add_color_columns(run, ref, tol=tol), ref, noise=0.02)
+
+
+def test_confusiones_de_todo_val():
+    t = all_confusions(_run_generador())
+    # se excluye el exacto (v0) y no hay color en v2: quedan otra paleta (v1) y error (v3)
+    assert len(t) == 2 and set(t["categoría"]) == {"otra paleta", "error"}
+    assert t["frac."].sum() == pytest.approx(1.0)
+    assert (t["ΔE2000 nombres"] > 0).all() and (t["ancho tramo ref. (°)"] > 0).all()
+    assert len(all_confusions(_run_generador(), exclude=())) == 3
+
+
+def test_categorias_por_matiz_y_paleta():
+    out = _run_generador()
+    h = category_by(out, "hue", n_bins=4)
+    assert h.loc["0–90", "exacto"] == pytest.approx(0.5) and h.loc["0–90", "error"] == pytest.approx(0.5)
+    assert h.loc["0–90", "n"] == 2
+    p = category_by(out, "palette")
+    assert p.loc["css", "omitido"] == pytest.approx(0.5) and p.loc["xkcd", "color válido"] == pytest.approx(1.0)
+    with pytest.raises(ValueError):
+        category_by(out, "otro")
+
+
+def test_catalogo_de_paletas():
+    summ, names = palette_catalog(noise_deg=20)
+    assert set(summ.index) == {"tab", "css", "xkcd"}
+    for pal in ("tab", "css", "xkcd"):
+        assert names.loc[pal, "ancho (°)"].sum() == pytest.approx(360.0)
+    assert 0 <= summ.at["xkcd", "fracción < ruido"] <= 1
+    assert summ.at["xkcd", "ancho mediano (°)"] < summ.at["tab", "ancho mediano (°)"]
