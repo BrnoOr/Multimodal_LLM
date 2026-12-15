@@ -3,6 +3,7 @@
     uv run --no-sync python scripts/final_test.py --dry-run          # muestra qué correría; no carga nada
     uv run --no-sync python scripts/final_test.py --confirm          # corre el plan completo
     uv run --no-sync python scripts/final_test.py --confirm --no-text   # sin Bleu/ROUGE/CIDEr (sin Java)
+    uv run --no-sync python scripts/final_test.py --analyze          # análisis de las predicciones YA generadas
 
 En el cluster:
     GPU=0 scripts/launch.sh final_test uv run --no-sync python scripts/final_test.py --confirm
@@ -23,6 +24,11 @@ Cómo se garantiza "una sola vez":
 Salida:
     runs/final_<label>/            predictions.jsonl, config.yaml, status.json, metrics.json
     runs/final_test/tabla_final.csv  una fila por entrada: exactitud por atributo y métricas de texto
+
+Modo --analyze (autorizado por el usuario el 14-12-2026; docs/resultados_test.md §5): NO corre modelos ni
+inferencia. Exige que el plan sea idéntico al congelado y que las 14 corridas estén completas, y sobre sus
+predicciones produce matrices de confusión, métricas por clase y comparaciones pareadas entre modelos
+(vlmfid.eval.final_analysis) en reports/{figures,tables}/final/. No elige ni cambia ninguna decisión.
 """
 
 from __future__ import annotations
@@ -102,11 +108,31 @@ def check_lock(plan: dict) -> None:
     lock.write_text(text, encoding="utf-8")
 
 
+def analyze(plan: dict) -> int:
+    """Matrices de confusión y comparación de modelos sobre las predicciones de test ya generadas."""
+    lock = OUT / "plan.lock.yaml"
+    text = OmegaConf.to_yaml(OmegaConf.create(plan), sort_keys=True)
+    if not lock.exists() or lock.read_text(encoding="utf-8") != text:
+        print(f"[final] --analyze exige el plan congelado e idéntico ({lock}); no se analiza nada", file=sys.stderr)
+        return 2
+    from vlmfid.data.manifest import load_manifest
+    from vlmfid.eval.final_analysis import analyze as run_analysis
+
+    with (OUT / "ledger.jsonl").open("a", encoding="utf-8") as f:
+        f.write(json.dumps({"time": datetime.now(timezone.utc).isoformat(), "git": git_info(),
+                            "mode": "analyze", "argv": sys.argv[1:]}, ensure_ascii=False) + "\n")
+    written = run_analysis(plan["entries"], RUNS, load_manifest("train"))
+    print(f"[final] análisis listo: {len(written)} archivos en reports/{{figures,tables}}/final/")
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--confirm", action="store_true", help="obligatorio para leer test")
     ap.add_argument("--dry-run", action="store_true", help="valida el plan y muestra los runs; no lee test")
     ap.add_argument("--no-text", action="store_true", help="omite Bleu/ROUGE/CIDEr (no requiere Java)")
+    ap.add_argument("--analyze", action="store_true",
+                    help="analiza las predicciones de test ya generadas (no corre modelos)")
     ap.add_argument("--plan", default=str(PLAN_PATH))
     a = ap.parse_args(argv)
 
@@ -116,6 +142,8 @@ def main(argv=None) -> int:
     for e, args in runs:
         compose(args)                                  # falla aquí si un modelo o prompt no existe
         print(f"[final] {e['label']}: {' '.join(args)}")
+    if a.analyze:
+        return analyze(plan)
     if a.dry_run:
         print(f"[final] plan válido: {len(runs)} runs. No se leyó test (--dry-run).")
         return 0

@@ -87,8 +87,45 @@ posición ≈ 1). Una diferencia entre dos condiciones, tratada como no pareada,
 
 ## 4. Pendiente
 
-- **Pruebas pareadas en test** (McNemar por atributo, bootstrap de `attr_mean`) sobre las predicciones de
-  `runs/final_*`: decisión del usuario. Leen solo las salidas ya generadas, no cambian ninguna decisión y no vuelven a
-  correr los modelos; pero hoy solo `scripts/final_test.py` toca test (CLAUDE.md §5), así que habría que agregarlas
-  ahí o autorizar una excepción explícita para el análisis.
+- ~~**Pruebas pareadas en test**~~: resuelto el 14-12-2026. Ver §5.
 - Copiar la tabla a `reports/tables/final/` (`scripts/collect_reports.py` en el cluster → scp → commit en el laptop).
+
+## 5. Matrices de confusión y comparación de modelos en test (`final_test.py --analyze`)
+
+**Decisión del usuario (14-12-2026):** las métricas que se presentan son las de **test**, incluidas las matrices
+de confusión y la comparación entre modelos. Hasta ahora esas dos cosas solo existían en val (notebooks 02 §5 y
+03 §6b, §7, §7b).
+
+**Cómo se respeta "test una sola vez":** no se vuelve a correr ningún modelo. `scripts/final_test.py --analyze`
+(sigue siendo el único punto de entrada que toca test) lee las predicciones de la corrida única del 24-11-2026
+(`runs/final_*/predictions.jsonl`). Exige que el plan sea idéntico a `plan.lock.yaml`, que las 14 corridas estén
+completas con n = 10 000 y los mismos ids, y que la exactitud recalculada coincida con el `metrics.json` de cada
+corrida. Cada lanzamiento queda en `ledger.jsonl` (`mode: analyze`). Ninguna decisión depende de estos resultados.
+
+Implementación: `vlmfid.eval.final_analysis`, que usa el mismo extractor, las mismas matrices
+(`vlmfid.eval.confusion`) y el mismo color (`vlmfid.eval.color`) que el notebook 03. Las pruebas pareadas están en
+`vlmfid.eval.paired` (bootstrap pareado, 2 000 remuestreos, semilla 0; McNemar con corrección de continuidad), y los
+tests en `tests/test_final_analysis.py`.
+
+Salida en `reports/{figures,tables}/final/`:
+
+| Archivo | Contenido |
+|---|---|
+| `confusion_{shape,x,y,pos}` | Matrices por atributo: zero-shot frente a ajustado, NF4, 4 modelos |
+| `confusion_color_basico`, `color_termino_basico` | Color por término básico (descriptivo, no métrica D1): ajustados NF4 y lector del techo |
+| `confusion_por_clase`, `confusion_resumen` | Exactitud, precisión, F1 y omisión por clase; F1 macro y confusión principal |
+| `resumen_test` | Exactitud por atributo con IC 95 % (bootstrap) y métricas de texto, 14 condiciones + líneas base |
+| `entre_modelos` | Pares de modelos (ajustado NF4, zero-shot NF4, ajustado bf16): Δ `attr_mean` con IC 95 % y McNemar por atributo con Bonferroni |
+| `zeroshot_vs_ajustado`, `control_bf16` | Efecto del ajuste y de la cuantización, pareados |
+| `comparacion_modelos` | Figura: exactitud por atributo, ajustado NF4 con IC y zero-shot |
+
+Diferencia con val (03 §6b): aquí la condición zero-shot usa el **prompt elegido en val para cada modelo** (el del
+plan congelado: LLaVA-OV `p3_json`, VL-JEPA `p4m_multiexample` y los demás `p1_attributes`), no `p1_attributes` en
+los cuatro. El título de cada panel indica el prompt.
+
+**Estado:** implementado y sin ejecutar. Se corre en el cluster con:
+
+```bash
+uv run --no-sync pytest tests/test_final_analysis.py -q
+uv run --no-sync python scripts/final_test.py --analyze      # CPU, sin GPU; luego scp de reports/*/final/ al laptop
+```
