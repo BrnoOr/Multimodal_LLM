@@ -4,7 +4,7 @@ No carga modelos ni corre inferencia: lee `runs/final_<label>/predictions.jsonl`
 24-11-2026) y produce, con la misma implementación que el notebook 03 sobre val:
 
   * matrices de confusión por atributo (forma, x, y, posición 3 × 3), zero-shot frente a ajustado, NF4;
-  * matriz de confusión de color por término básico (ajustados NF4 y lector del techo) y su acuerdo;
+  * matriz de confusión de color por término básico (ajustados NF4; el lector del techo, solo en la tabla);
   * métricas por clase y resumen (F1 macro, clase más difícil, confusión principal);
   * comparación de modelos: exactitud con IC 95 %, pares de modelos (bootstrap pareado + McNemar con
     Bonferroni), zero-shot frente a ajustado y control bf16.
@@ -183,7 +183,7 @@ def color_outputs(R: dict, records: list[dict], train_records: list[dict], save)
                 C[f"{SHORT[m]} · {cond}"] = add_color_columns(R[(m, cond, "nf4")], ref, tol)
     C[CEILING_LABEL] = ceiling_run(ref, tol)
     terms = [t for t in BASIC_TERMS if (C[CEILING_LABEL]["c_true_basic"] == t).any()]
-    keys = [k for k in C if k.endswith("ajustado")] + [CEILING_LABEL]
+    keys = [k for k in C if k.endswith("ajustado")]   # el lector del techo queda solo en la tabla
     fig, axes = plt.subplots(1, len(keys), figsize=(5.2 * len(keys), 4.8), squeeze=False)
     for ax, k in zip(axes[0], keys):
         plot_confusion(ax, confusion_table(C[k]["c_true_basic"], C[k]["c_pred_basic"], terms),
@@ -296,10 +296,9 @@ def comparison_outputs(R: dict, records: list[dict], train_records: list[dict], 
         if z is not None:
             ax.scatter(x + i * w, [z[f"ok_{k}"].mean() for k in order], marker="_", s=200, color="k", zorder=3,
                        label="zero-shot" if i == 0 else None)
-    ax.scatter(x + 0.4 - w / 2, [maj[k] for k in order], marker="x", color="r", label="clase mayoritaria", zorder=3)
     ax.set_xticks(x + 0.4 - w / 2, [("exactitud media" if k == "attr_mean" else ATTR_ES[k]) for k in order])
     ax.set_ylim(0, 1.05)
-    ax.legend(fontsize=8, ncol=3, loc="lower center", bbox_to_anchor=(0.5, -0.42))
+    ax.legend(fontsize=8, ncol=5, loc="lower center", bbox_to_anchor=(0.5, -0.32))
     ax.set_ylabel("exactitud")
     ax.set_title("Exactitud por atributo: Zero-shot vs Fine-tuning", fontsize=12)
     plt.tight_layout()
