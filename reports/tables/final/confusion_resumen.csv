@@ -1,0 +1,19 @@
+,,exactitud,exactitud,F1 macro,F1 macro,omitida,omitida,clase más difícil,clase más difícil,confusión principal,confusión principal
+condición,,ajustado,zero-shot,ajustado,zero-shot,ajustado,zero-shot,ajustado,zero-shot,ajustado,zero-shot
+modelo,atributo,,,,,,,,,,
+InternVL3-1B,forma,0.9966,0.202,0.9966214149166367,0.33439273249758106,0.0,0.7534,head (0.987),armadillo (0.000),head → hare (0.0019 del total),armadillo → ∅ (0.1371 del total)
+InternVL3-1B,posición (x e y),0.9882,0.1176,0.9882687762675992,0.09349092013819169,0.0,0.2807,top-left (0.972),mid-right (0.008),top-left → mid-left (0.0032 del total),top-center → mid-center (0.0611 del total)
+InternVL3-1B,x,0.9999,0.3866,0.9998994101226147,0.38641133286605095,0.0,0.1398,left (1.000),left (0.145),left → center (0.0001 del total),left → center (0.1932 del total)
+InternVL3-1B,y,0.9882,0.2742,0.988251850237439,0.2728785959289289,0.0,0.2304,top (0.981),top (0.063),top → mid (0.0062 del total),top → mid (0.1764 del total)
+LLaVA-OV-0.5B,forma,0.9996,0.3752,0.9996032523550967,0.32007764152406004,0.0,0.0161,teapot (0.999),armadillo (0.000),teapot → head (0.0001 del total),head → hare (0.1433 del total)
+LLaVA-OV-0.5B,posición (x e y),0.9997,0.1176,0.9997062843504716,0.127507033220605,0.0,0.0,mid-left (0.998),mid-left (0.000),mid-left → top-left (0.0001 del total),bottom-left → top-right (0.1087 del total)
+LLaVA-OV-0.5B,x,1.0,0.3436,1.0,0.21941729174924895,0.0,0.0,left (1.000),center (0.012),— (sin errores),left → right (0.3101 del total)
+LLaVA-OV-0.5B,y,0.9997,0.3331,0.9997008135892133,0.4997374540544596,0.0,0.0,mid (0.999),mid (0.000),mid → bottom (0.0002 del total),mid → top (0.3392 del total)
+Qwen3.5-0.8B-Base,forma,0.9988,0.1444,0.9987946293643709,0.2398621596944698,0.0,0.7762,cow (0.996),armadillo (0.000),cow → hare (0.0004 del total),armadillo → ∅ (0.1325 del total)
+Qwen3.5-0.8B-Base,posición (x e y),0.9993,0.508,0.9993081220830786,0.4918292323007901,0.0,0.0237,mid-left (0.997),mid-left (0.215),mid-left → bottom-left (0.0002 del total),top-center → mid-center (0.0732 del total)
+Qwen3.5-0.8B-Base,x,1.0,0.8189,1.0,0.8270874280696078,0.0,0.0093,left (1.000),right (0.761),— (sin errores),right → center (0.0794 del total)
+Qwen3.5-0.8B-Base,y,0.9993,0.5774,0.9993016738674491,0.5825820371057687,0.0,0.0191,mid (0.999),top (0.394),mid → bottom (0.0003 del total),top → mid (0.1915 del total)
+VL-JEPA,forma,0.9987,0.0043,0.9986933794311302,0.019513576655285497,0.0,0.99,cow (0.993),teapot (0.000),cow → horse (0.0007 del total),dragon → ∅ (0.1445 del total)
+VL-JEPA,posición (x e y),0.9972,0.0,0.9972242091826143,0.0,0.0,0.9999,mid-right (0.989),top-left (0.000),mid-right → mid-left (0.0010 del total),mid-right → ∅ (0.1193 del total)
+VL-JEPA,x,0.9974,0.0001,0.9974017587430852,0.0002915451895043732,0.0,0.9998,right (0.996),center (0.000),right → left (0.0010 del total),left → ∅ (0.3427 del total)
+VL-JEPA,y,0.9998,0.0001,0.9997999357198636,0.0005894488653109342,0.0,0.9999,top (1.000),top (0.000),top → bottom (0.0001 del total),mid → ∅ (0.3391 del total)

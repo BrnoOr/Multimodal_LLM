@@ -18,6 +18,7 @@ bajo esta carpeta y el usuario decide cuándo eliminarlos. Motivo detallado en `
 | `configs/queues/stage2_sweep.txt` | Barrido de solo LR de la etapa 2. Reemplazado el 20-11-2026 por la grilla completa LR × r × multiplicador del conector (`configs/train/grid.yaml`, `configs/queues/stage2_grid.txt`), que incluye esas 12 corridas (r = 64, multiplicador 1). |
 | `docs/contexto_proyecto.md` | Copia antigua (13-11-2026, rama `vl-jepa`) de las instrucciones del proyecto; la versión vigente es `CLAUDE.md` y lo que agregaba (preguntas, bibliografía) está en `docs/enunciado_T7.pdf`. Retirado el 06-12-2026. |
 | `docs/GUIA_LAPTOP_CLUSTER.md` | Guía del flujo laptop → cluster para la rama `modelos` (incluye `git reset --hard origin/modelos`); obsoleta con la rama `reconstruccion`. La reemplazan `SETUP.md` y `docs/pasos_cluster.md`. Retirada el 06-12-2026. |
+| `reports/figures/etapa2/color_ejemplo_tramos.{png,pdf}`, `reports/tables/etapa2/color_ejemplo_{ficha,pares,en_runs}.csv` | Salidas del ejemplo `tab:cyan` / `xkcd:bright sky blue` / `xkcd:neon blue` del notebook 03 §6d. Por decisión del usuario (16-12-2026) el color se presenta de forma general, con las tres paletas sobre todo el matiz (`color_mapa_paletas`, `color_paletas_resumen`); el notebook ya no genera estos archivos. |
 
 ## Pendiente de mover o reescribir
 

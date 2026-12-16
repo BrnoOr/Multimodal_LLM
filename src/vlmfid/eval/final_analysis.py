@@ -35,6 +35,8 @@ N_TEST = 10_000
 MODELS = {"llava_ov_05b": "LLaVA-OV-0.5B", "internvl3_1b": "InternVL3-1B",
           "qwen35_08b_base": "Qwen3.5-0.8B-Base", "vljepa_open_msrvtt": "VL-JEPA"}
 ORDER = list(MODELS)
+SHORT = {"llava_ov_05b": "LLaVA-OV", "internvl3_1b": "InternVL3", "qwen35_08b_base": "Qwen3.5",
+         "vljepa_open_msrvtt": "VL-JEPA"}
 ATTR_ES = {"shape": "forma", "x": "x", "y": "y", "color": "color", "pos": "posición (x e y)", "attr_mean": "attr_mean"}
 LABELS = {"shape": list(SHAPE_NAMES.values()), "x": list(XPOS_NAMES.values()), "y": list(YPOS_NAMES.values()),
           "pos": [f"{y}-{x}" for y in YPOS_NAMES.values() for x in XPOS_NAMES.values()]}
@@ -115,8 +117,8 @@ def load_all(entries: list[dict], runs: Path) -> dict:
 
 # ── Matrices de confusión ───────────────────────────────────────────────────────────────────────
 def _panel_title(a, m, cond, df):
-    tag = cond if cond == "ajustado" else f"zero-shot ({df.attrs['prompt']})"
-    return f"{ATTR_ES[a]} — {MODELS[m].split('-')[0]}, {tag}"
+    """Título corto del panel; el prompt de cada condición va en el pie de figura, no en el título."""
+    return f"{SHORT[m]} — {'fine-tuning' if cond == 'ajustado' else 'zero-shot'}"
 
 
 def confusion_outputs(R: dict, save) -> None:
@@ -135,7 +137,7 @@ def confusion_outputs(R: dict, save) -> None:
                     continue
                 plot_confusion(ax, confusion_table(df[f"true_{a}"], df[f"pred_{a}"], LABELS[a]),
                                _panel_title(a, m, cond, df), fontsize=7)
-        fig.suptitle(f"Matriz de confusión en TEST (10 000 imágenes, NF4): {ATTR_ES[a]}", fontsize=12)
+        fig.suptitle(f"Matriz de confusión: {ATTR_ES[a]}", fontsize=12)
         plt.tight_layout()
         save("fig", fig, f"confusion_{a}")
         plt.close(fig)
@@ -178,15 +180,15 @@ def color_outputs(R: dict, records: list[dict], train_records: list[dict], save)
     for m in ORDER:
         for cond in ("zero-shot", "ajustado"):
             if (m, cond, "nf4") in R:
-                C[f"{MODELS[m].split('-')[0]} · {cond}"] = add_color_columns(R[(m, cond, "nf4")], ref, tol)
+                C[f"{SHORT[m]} · {cond}"] = add_color_columns(R[(m, cond, "nf4")], ref, tol)
     C[CEILING_LABEL] = ceiling_run(ref, tol)
     terms = [t for t in BASIC_TERMS if (C[CEILING_LABEL]["c_true_basic"] == t).any()]
     keys = [k for k in C if k.endswith("ajustado")] + [CEILING_LABEL]
     fig, axes = plt.subplots(1, len(keys), figsize=(5.2 * len(keys), 4.8), squeeze=False)
     for ax, k in zip(axes[0], keys):
         plot_confusion(ax, confusion_table(C[k]["c_true_basic"], C[k]["c_pred_basic"], terms),
-                       f"color (término básico) — {k}", fontsize=7)
-    fig.suptitle("Color por término básico en TEST (NF4; agregación descriptiva, no métrica del protocolo)", fontsize=12)
+                       k.replace("ajustado", "fine-tuning"), fontsize=7)
+    fig.suptitle("Color por término básico", fontsize=12)
     plt.tight_layout()
     save("fig", fig, "confusion_color_basico")
     plt.close(fig)
@@ -289,17 +291,17 @@ def comparison_outputs(R: dict, records: list[dict], train_records: list[dict], 
         df = R[(m, "ajustado", "nf4")]
         ci = [paired_bootstrap(df[f"ok_{k}"], zeros) for k in order]
         ax.bar(x + i * w, [c[0] for c in ci], w, yerr=[[c[0] - c[1] for c in ci], [c[2] - c[0] for c in ci]],
-               capsize=2, label=f"{MODELS[m]} ajustado")
+               capsize=2, label=f"{MODELS[m]} (fine-tuning, IC 95 %)")
         z = R.get((m, "zero-shot", "nf4"))
         if z is not None:
             ax.scatter(x + i * w, [z[f"ok_{k}"].mean() for k in order], marker="_", s=200, color="k", zorder=3,
-                       label="zero-shot (prompt elegido en val)" if i == 0 else None)
+                       label="zero-shot" if i == 0 else None)
     ax.scatter(x + 0.4 - w / 2, [maj[k] for k in order], marker="x", color="r", label="clase mayoritaria", zorder=3)
     ax.set_xticks(x + 0.4 - w / 2, [("exactitud media" if k == "attr_mean" else ATTR_ES[k]) for k in order])
     ax.set_ylim(0, 1.05)
     ax.legend(fontsize=8, ncol=3, loc="lower center", bbox_to_anchor=(0.5, -0.42))
-    ax.set_title("Exactitud por atributo en TEST (NF4, 10 000 imágenes): ajustado (barras, IC 95 %) y zero-shot (–)",
-                 fontsize=11)
+    ax.set_ylabel("exactitud")
+    ax.set_title("Exactitud por atributo: Zero-shot vs Fine-tuning", fontsize=12)
     plt.tight_layout()
     save("fig", fig, "comparacion_modelos")
     plt.close(fig)
