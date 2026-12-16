@@ -1,51 +1,51 @@
 {
  "ajuste_completo": {
   "origen": "notebook 03 §4",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:33:44-08:00"
+  "fecha": "2026-12-16T13:02:51-08:00"
  },
  "color_catalogo_nombres": {
   "origen": "notebook 03 §6e",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:36:24-08:00"
+  "fecha": "2026-12-16T13:05:28-08:00"
  },
  "color_catalogo_paletas": {
   "origen": "notebook 03 §6e",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:36:24-08:00"
+  "fecha": "2026-12-16T13:05:28-08:00"
  },
  "color_categoria_por_matiz": {
   "origen": "notebook 03 §6e",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:37:12-08:00"
+  "fecha": "2026-12-16T13:06:17-08:00"
  },
  "color_categoria_por_paleta": {
   "origen": "notebook 03 §6e",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:37:12-08:00"
+  "fecha": "2026-12-16T13:06:17-08:00"
  },
  "color_confusiones_resumen": {
   "origen": "notebook 03 §6e",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:37:11-08:00"
+  "fecha": "2026-12-16T13:06:15-08:00"
  },
  "color_confusiones_top": {
   "origen": "notebook 03 §6e",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:37:11-08:00"
+  "fecha": "2026-12-16T13:06:15-08:00"
  },
  "color_descomposicion": {
   "origen": "notebook 03 §6c",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:35:15-08:00"
+  "fecha": "2026-12-16T13:04:22-08:00"
  },
  "color_ejemplo_en_runs": {
   "origen": "notebook 03 §6d",
@@ -67,99 +67,99 @@
  },
  "color_entre_modelos": {
   "origen": "notebook 03 §6c",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:35:23-08:00"
+  "fecha": "2026-12-16T13:04:28-08:00"
  },
  "color_generador": {
   "origen": "notebook 03 §6d",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:36:13-08:00"
+  "fecha": "2026-12-16T13:05:17-08:00"
  },
  "color_generador_entre_modelos": {
   "origen": "notebook 03 §6d",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:36:24-08:00"
+  "fecha": "2026-12-16T13:05:28-08:00"
  },
  "color_generador_umbral": {
   "origen": "notebook 03 §6d",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:36:21-08:00"
+  "fecha": "2026-12-16T13:05:25-08:00"
  },
  "color_paletas_resumen": {
   "origen": "notebook 03 §6d",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:36:05-08:00"
+  "fecha": "2026-12-16T13:05:09-08:00"
  },
  "color_por_matiz_exactitud": {
   "origen": "notebook 03 §6c",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:35:17-08:00"
+  "fecha": "2026-12-16T13:04:23-08:00"
  },
  "color_por_matiz_matiz_bien": {
   "origen": "notebook 03 §6c",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:35:17-08:00"
+  "fecha": "2026-12-16T13:04:23-08:00"
  },
  "color_por_paleta": {
   "origen": "notebook 03 §6c",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:35:16-08:00"
+  "fecha": "2026-12-16T13:04:22-08:00"
  },
  "color_regla_generador": {
   "origen": "notebook 03 §6d",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:35:26-08:00"
+  "fecha": "2026-12-16T13:04:31-08:00"
  },
  "color_ruido_render": {
   "origen": "notebook 03 §6d",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:36:04-08:00"
+  "fecha": "2026-12-16T13:05:08-08:00"
  },
  "color_termino_basico": {
   "origen": "notebook 03 §6c",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:35:20-08:00"
+  "fecha": "2026-12-16T13:04:26-08:00"
  },
  "color_vocabulario": {
   "origen": "notebook 03 §6c",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:35:20-08:00"
+  "fecha": "2026-12-16T13:04:26-08:00"
  },
  "confusion_por_clase": {
   "origen": "notebook 03 §6b",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:35:03-08:00"
+  "fecha": "2026-12-16T13:04:09-08:00"
  },
  "confusion_resumen": {
   "origen": "notebook 03 §6b",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:35:03-08:00"
+  "fecha": "2026-12-16T13:04:09-08:00"
  },
  "control_bf16": {
   "origen": "notebook 03 §7",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:37:15-08:00"
+  "fecha": "2026-12-16T13:06:20-08:00"
  },
  "entre_modelos_ajustados": {
   "origen": "notebook 03 §7b",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:37:16-08:00"
+  "fecha": "2026-12-16T13:06:21-08:00"
  },
  "etapa2_val": {
   "origen": "runs/_tablas/etapa2_val.csv",
@@ -169,39 +169,39 @@
  },
  "etapa2_val_resumen": {
   "origen": "notebook 03 §9a",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:38:22-08:00"
+  "fecha": "2026-12-16T13:07:25-08:00"
  },
  "grilla_ganadores": {
   "origen": "notebook 03 §2",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:33:40-08:00"
+  "fecha": "2026-12-16T13:02:47-08:00"
  },
  "grilla_robustez": {
   "origen": "notebook 03 §3",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:33:44-08:00"
+  "fecha": "2026-12-16T13:02:51-08:00"
  },
  "grilla_sensibilidad": {
   "origen": "notebook 03 §2",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:33:42-08:00"
+  "fecha": "2026-12-16T13:02:49-08:00"
  },
  "infoloss_etapa2": {
   "origen": "notebook 03 §8b",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:38:18-08:00"
+  "fecha": "2026-12-16T13:07:22-08:00"
  },
  "omision_vs_error": {
   "origen": "notebook 03 §6",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:34:53-08:00"
+  "fecha": "2026-12-16T13:03:59-08:00"
  },
  "s2_grid": {
   "origen": "runs/_tablas/s2_grid.csv",
@@ -235,50 +235,50 @@
  },
  "semillas_entre_modelos": {
   "origen": "notebook 03 §7c",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:38:17-08:00"
+  "fecha": "2026-12-16T13:07:21-08:00"
  },
  "semillas_por_run": {
   "origen": "notebook 03 §7c",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:38:17-08:00"
+  "fecha": "2026-12-16T13:07:21-08:00"
  },
  "semillas_resumen": {
   "origen": "notebook 03 §7c",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:38:17-08:00"
+  "fecha": "2026-12-16T13:07:21-08:00"
  },
  "vljepa_color_E4_T2": {
   "origen": "notebook 03 §8c",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:38:21-08:00"
+  "fecha": "2026-12-16T13:07:25-08:00"
  },
  "vljepa_componentes_continuos": {
   "origen": "notebook 03 §8c",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:38:20-08:00"
+  "fecha": "2026-12-16T13:07:24-08:00"
  },
  "vljepa_condiciones": {
   "origen": "notebook 03 §5",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:34:53-08:00"
+  "fecha": "2026-12-16T13:03:59-08:00"
  },
  "ydecoder_etapa2": {
   "origen": "notebook 03 §8a",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:38:18-08:00"
+  "fecha": "2026-12-16T13:07:22-08:00"
  },
  "zeroshot_vs_ajustado": {
   "origen": "notebook 03 §5",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:34:41-08:00"
+  "fecha": "2026-12-16T13:03:47-08:00"
  }
 }

@@ -1,57 +1,57 @@
 {
  "color_descomposicion": {
   "origen": "notebook 02 §6a",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:33:27-08:00"
+  "fecha": "2026-12-16T13:02:36-08:00"
  },
  "color_por_matiz_exactitud": {
   "origen": "notebook 02 §6c",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:33:29-08:00"
+  "fecha": "2026-12-16T13:02:37-08:00"
  },
  "color_por_matiz_matiz_bien": {
   "origen": "notebook 02 §6c",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:33:29-08:00"
+  "fecha": "2026-12-16T13:02:37-08:00"
  },
  "color_por_paleta": {
   "origen": "notebook 02 §6b",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:33:28-08:00"
+  "fecha": "2026-12-16T13:02:37-08:00"
  },
  "color_termino_basico": {
   "origen": "notebook 02 §6d",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:33:32-08:00"
+  "fecha": "2026-12-16T13:02:40-08:00"
  },
  "color_vocabulario": {
   "origen": "notebook 02 §6e",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:33:32-08:00"
+  "fecha": "2026-12-16T13:02:40-08:00"
  },
  "confusion_por_clase": {
   "origen": "notebook 02 §5",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:33:19-08:00"
+  "fecha": "2026-12-16T13:02:27-08:00"
  },
  "confusion_resumen": {
   "origen": "notebook 02 §5",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:33:19-08:00"
+  "fecha": "2026-12-16T13:02:27-08:00"
  },
  "control_bf16": {
   "origen": "notebook 02 §7",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:33:32-08:00"
+  "fecha": "2026-12-16T13:02:40-08:00"
  },
  "etapa1_bf16": {
   "origen": "runs/_tablas/etapa1_bf16.csv",
@@ -61,9 +61,9 @@
  },
  "etapa1_resumen": {
   "origen": "notebook 02 §12",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:33:37-08:00"
+  "fecha": "2026-12-16T13:02:44-08:00"
  },
  "etapa1_val": {
   "origen": "runs/_tablas/etapa1_val.csv",
@@ -73,21 +73,21 @@
  },
  "exactitud_condicional": {
   "origen": "notebook 02 §4",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:33:14-08:00"
+  "fecha": "2026-12-16T13:02:22-08:00"
  },
  "lineas_base": {
   "origen": "notebook 02 §1",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:33:00-08:00"
+  "fecha": "2026-12-16T13:02:08-08:00"
  },
  "modelo_x_prompt_nf4": {
   "origen": "notebook 02 §2",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:33:11-08:00"
+  "fecha": "2026-12-16T13:02:20-08:00"
  },
  "piloto": {
   "origen": "runs/_tablas/piloto.csv",
@@ -121,33 +121,39 @@
  },
  "piloto_vs_val": {
   "origen": "notebook 02 §9",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:33:35-08:00"
+  "fecha": "2026-12-16T13:02:42-08:00"
  },
  "seleccion_prompt": {
   "origen": "notebook 02 §3",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:33:13-08:00"
+  "fecha": "2026-12-16T13:02:22-08:00"
  },
  "texto_vs_atributos": {
   "origen": "notebook 02 §8",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:33:32-08:00"
+  "fecha": "2026-12-16T13:02:40-08:00"
  },
  "texto_vs_atributos_spearman": {
   "origen": "notebook 02 §8",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:33:32-08:00"
+  "fecha": "2026-12-16T13:02:41-08:00"
+ },
+ "texto_vs_atributos_spearman_por_atributo": {
+  "origen": "notebook 02 §8",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
+  "sin_commitear": true,
+  "fecha": "2026-12-16T13:02:41-08:00"
  },
  "vljepa_diag_cuantizacion": {
   "origen": "notebook 02 §11c",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:33:36-08:00"
+  "fecha": "2026-12-16T13:02:43-08:00"
  },
  "vljepa_piloto": {
   "origen": "runs/_tablas/vljepa_piloto.csv",
@@ -157,9 +163,9 @@
  },
  "vljepa_propio_vs_otros": {
   "origen": "notebook 02 §11c-bis",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:33:36-08:00"
+  "fecha": "2026-12-16T13:02:44-08:00"
  },
  "vljepa_val": {
   "origen": "runs/_tablas/vljepa_val.csv",
@@ -169,14 +175,14 @@
  },
  "vljepa_zeroshot_prompts": {
   "origen": "notebook 02 §11a",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:33:36-08:00"
+  "fecha": "2026-12-16T13:02:43-08:00"
  },
  "ydecoder_generico": {
   "origen": "notebook 02 §10",
-  "commit": "351107be95613722c1e5e58a6cb7a98873e6b1c3",
+  "commit": "29133bd24669a70a2c4ced183cf3f95169b97820",
   "sin_commitear": true,
-  "fecha": "2026-12-16T12:33:36-08:00"
+  "fecha": "2026-12-16T13:02:43-08:00"
  }
 }
